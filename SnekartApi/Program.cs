@@ -91,19 +91,12 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var authRepository = scope.ServiceProvider.GetRequiredService<IAuthRepository>();
-    var categoryRepository = scope.ServiceProvider.GetRequiredService<ICategoryRepository>();
 
-    // Categories are structural taxonomy, not admin-authored content — seeding them if the
-    // Emotion type is empty is safe even after this has run once, since an admin emptying
-    // every category is a different (and much rarer) situation than "deleted some products".
-    var existingCategories = await categoryRepository.GetByTypeAsync("Emotion");
-    if (existingCategories.Count == 0)
-    {
-        foreach (var category in CategorySeedData.GetSeedCategories())
-        {
-            await categoryRepository.AddAsync(category);
-        }
-    }
+    // Categories are NOT seeded here any more. This used to re-insert the full starter list
+    // (Emotions, Festivals, Occasions) whenever no Emotion category existed — so once the
+    // Emotions were deleted, the next startup tried to re-add "Diwali", "Wedding" … which
+    // already existed, hit the unique (type, slug) index and crashed the API. Categories are
+    // managed in Admin → Categories; an empty type just means empty.
 
     // Products and blog posts are NOT re-seeded here on purpose — this used to run "if the
     // table is empty, refill it with demo data" on every startup, which meant deleting every
