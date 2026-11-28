@@ -5,7 +5,6 @@ namespace SnekartApi.DTOs
         public int Tier { get; set; }
         public string Name { get; set; } = "";
         public string Slug { get; set; } = "";
-        public List<string> Emotion { get; set; } = new();
         public List<string> Festival { get; set; } = new();
         public List<string> Occasion { get; set; } = new();
         public decimal Price { get; set; }

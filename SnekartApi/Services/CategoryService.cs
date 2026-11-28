@@ -11,7 +11,8 @@ namespace SnekartApi.Services
 
         private static readonly HashSet<string> ValidTypes = new(StringComparer.OrdinalIgnoreCase)
         {
-            "Emotion", "Festival", "Occasion",
+            // "Emotion" was removed (2026-11): products are only tagged by festival and occasion.
+            "Festival", "Occasion",
         };
 
         public CategoryService(ICategoryRepository repo)
@@ -28,7 +29,7 @@ namespace SnekartApi.Services
         public async Task<CategoryResult> CreateAsync(CategoryRequest req)
         {
             if (!ValidTypes.Contains(req.Type))
-                return new CategoryResult { Success = false, Message = "Type must be Emotion, Festival, or Occasion." };
+                return new CategoryResult { Success = false, Message = "Type must be Festival or Occasion." };
 
             if (string.IsNullOrWhiteSpace(req.Name))
                 return new CategoryResult { Success = false, Message = "Name is required." };

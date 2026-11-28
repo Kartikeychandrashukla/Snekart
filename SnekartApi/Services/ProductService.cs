@@ -86,7 +86,7 @@ namespace SnekartApi.Services
                 TierLabel   = TierLabels.GetValueOrDefault(req.Tier, "Kit"),
                 Name        = req.Name,
                 Slug        = string.IsNullOrWhiteSpace(req.Slug) ? Slugify(req.Name) : Slugify(req.Slug),
-                Emotion     = req.Emotion,
+                Emotion     = new(), // emotions are no longer used; the DB column stays, always empty
                 Festival    = req.Festival,
                 Occasion    = req.Occasion,
                 Price       = req.Price,

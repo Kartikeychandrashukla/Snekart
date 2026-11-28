@@ -87,7 +87,7 @@ namespace SnekartApi.Services
                 Title             = req.Title,
                 Slug              = string.IsNullOrWhiteSpace(req.Slug) ? Slugify(req.Title) : Slugify(req.Slug),
                 Category          = req.Category,
-                Emotion           = req.Emotion,
+                Emotion           = new(), // emotions are no longer used; the DB column stays, always empty
                 Excerpt           = req.Excerpt,
                 Content           = req.Content,
                 Author            = string.IsNullOrWhiteSpace(req.Author) ? "Snekart Team" : req.Author,
