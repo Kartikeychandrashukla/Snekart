@@ -200,3 +200,18 @@ ALTER TABLE categories ADD COLUMN IF NOT EXISTS content TEXT NULL;
 
 -- A given type can't have the same slug twice (e.g. two "Emotion" categories both named "Happy")
 CREATE UNIQUE INDEX IF NOT EXISTS ix_categories_type_slug ON categories(type, slug);
+
+-- -----------------------------------------------------------------------------
+-- testimonials  (admin-managed customer reviews shown on the Home page)
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS testimonials (
+    id            INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    customername  VARCHAR(100)   NOT NULL,              -- shown under the quote, e.g. "Priya S."
+    location      VARCHAR(100)   NULL,                  -- optional, e.g. "Gomti Nagar, Lucknow"
+    quote         TEXT           NOT NULL,              -- the customer's own words
+    image         VARCHAR(1000)  NULL,                  -- optional photo URL (usually /api/uploads/image/…)
+    video         VARCHAR(1000)  NULL,                  -- optional video URL (usually /api/uploads/video/…)
+    ispublished   BOOLEAN        NOT NULL DEFAULT TRUE, -- unpublished = saved in Admin, hidden on the site
+    sortorder     INT            NOT NULL DEFAULT 0,    -- lower shows first
+    createdat     TIMESTAMPTZ    NOT NULL DEFAULT now()
+);
