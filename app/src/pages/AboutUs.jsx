@@ -10,8 +10,8 @@ const values = [
   {
     bg: 'bg-lavender',
     Icon: HeartIcon,
-    title: 'Emotion First',
-    desc: 'We don\'t sell products. We sell understanding. Every kit starts with a feeling, not a SKU.',
+    title: 'Meaning First',
+    desc: 'We don\'t sell products. We sell thoughtfulness. Every hamper starts with the moment it\'s for, not a SKU.',
   },
   {
     bg: 'bg-peach',
@@ -23,13 +23,13 @@ const values = [
     bg: 'bg-warm',
     Icon: LeafIcon,
     title: 'Intentional Curation',
-    desc: 'Nothing goes in a kit by accident. Every item earns its place by serving the emotion it\'s paired with.',
+    desc: 'Nothing goes in a kit by accident. Every item earns its place by serving the occasion it\'s made for.',
   },
   {
     bg: 'bg-sage/40',
     Icon: UsersIcon,
     title: 'Community Over Campaign',
-    desc: 'We\'re building India\'s first Emotion Community — not a brand following, a genuine support circle.',
+    desc: 'We\'re building a community of thoughtful gifters — not a brand following, a genuine circle.',
   },
 ]
 
@@ -39,7 +39,7 @@ const milestones = [
   { year: 'Jul 2025', label: 'Official launch + marketplace go-live' },
   { year: 'Aug 2025', label: 'Mood Box subscription launches' },
   { year: 'Sep 2025', label: 'Festival season — influencer scale' },
-  { year: '2027',     label: 'Goal: India\'s most loved emotion brand' },
+  { year: '2027',     label: 'Goal: India\'s most loved gifting brand' },
 ]
 
 export default function AboutUs() {
@@ -55,7 +55,7 @@ export default function AboutUs() {
         <div className="max-w-4xl mx-auto px-4 sm:px-8 py-20 text-center">
           <p className="text-sage text-sm font-semibold uppercase tracking-widest mb-4">Our Story</p>
           <h1 className="text-4xl font-bold mb-5 leading-tight">
-            India's first emotion-targeted<br />wellness kit brand
+            Thoughtful gift hampers,<br />made in Lucknow
           </h1>
           <p className="text-sage/80 text-base max-w-2xl mx-auto leading-relaxed">
             We started Snekart because we noticed something missing — no brand was asking
@@ -70,16 +70,16 @@ export default function AboutUs() {
         <div>
           <p className="text-sage text-sm font-semibold uppercase tracking-widest mb-3">Mission</p>
           <h2 className="text-3xl font-bold text-forest mb-5 leading-snug">
-            Celebrate every emotion.<br />Embrace every you.
+            Celebrate every moment.<br />Gift with meaning.
           </h2>
           <p className="text-gray-400 text-sm leading-relaxed mb-4">
-            Emotions aren't problems to fix. They're experiences to honour. Whether you're
-            riding a high, sitting in sadness, or somewhere in the complicated middle —
-            there's a Snekart kit for exactly where you are.
+            Every moment deserves more than a generic box. Whether it's a festival, a wedding,
+            a birthday or a thank-you to your team — there's a Snekart hamper made for exactly
+            that moment.
           </p>
           <p className="text-gray-400 text-sm leading-relaxed">
-            We map products to feelings so you never have to guess what you need. Just tell
-            us how you feel. We'll do the rest.
+            We curate every hamper around the moment it's for, so you never have to guess what
+            to give. Just tell us the occasion. We'll do the rest.
           </p>
         </div>
 
@@ -87,10 +87,10 @@ export default function AboutUs() {
           <p className="text-forest font-bold text-lg mb-6">By 2027, we want to be</p>
           <div className="space-y-4">
             {[
-              'India\'s most loved emotion-driven lifestyle brand',
+              'India\'s most loved gifting brand',
               'Serving 50,000+ customers across every state',
               'Expanding into Southeast Asia by 2029',
-              'Running the largest Emotion Community in South Asia',
+              'Running the largest gifting community in South Asia',
             ].map(item => (
               <div key={item} className="flex gap-3 items-start">
                 <div className="w-5 h-5 rounded-full bg-sage/30 flex items-center justify-center shrink-0 mt-0.5">
@@ -152,14 +152,14 @@ export default function AboutUs() {
         <div className="max-w-2xl mx-auto px-4 sm:px-8 py-16 text-center">
           <h2 className="text-2xl font-bold mb-3">Ready to find your kit?</h2>
           <p className="text-sage/80 text-sm mb-8 leading-relaxed">
-            Tell us how you feel. We'll find the right kit for you.
+            Tell us the occasion. We'll find the right hamper for you.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
-              to="/emotions"
+              to="/occasions"
               className="bg-white text-forest font-semibold px-8 py-3.5 rounded-xl hover:bg-cream transition-colors"
             >
-              Shop by Emotion
+              Shop by Occasion
             </Link>
             <Link
               to="/festivals"

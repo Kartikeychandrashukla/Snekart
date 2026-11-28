@@ -24,10 +24,10 @@ export default function Footer() {
             <img src={logo} alt="Snekart" width={192} height={192} className="h-14 w-14 object-cover rounded-full border-2 border-sage/40" />
           </div>
           <p className="text-sage text-sm leading-relaxed">
-            Celebrate every emotion.<br />Embrace every you.
+            Celebrate every moment.<br />Gift with meaning.
           </p>
           <p className="text-sage text-xs mt-4">
-            Emotions. Curated. Delivered.
+            Hampers. Curated. Delivered.
           </p>
         </div>
 
@@ -81,7 +81,7 @@ export default function Footer() {
       <div className="border-t border-sage/20 py-4">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col md:flex-row items-center justify-between gap-2">
           <p className="text-sage text-xs">© 2025 Snekart. All rights reserved.</p>
-          <p className="text-sage text-xs">Made with care for every emotion.</p>
+          <p className="text-sage text-xs">Made with care in Lucknow.</p>
         </div>
       </div>
     </footer>

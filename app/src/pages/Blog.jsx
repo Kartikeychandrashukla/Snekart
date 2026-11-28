@@ -61,7 +61,7 @@ export default function Blog() {
         <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10">
           <h1 className="text-3xl font-bold text-forest mb-1">The Snekart Journal</h1>
           <p className="text-gray-400 text-sm">
-            Thoughts on emotions, self-care, gifting, and building a brand that gives a damn.
+            Thoughts on gifting, festivals, self-care, and building a brand that gives a damn.
           </p>
         </div>
       </div>
@@ -154,7 +154,7 @@ export default function Blog() {
         <div className="bg-forest text-white rounded-2xl p-10 mt-14 text-center">
           <h2 className="text-xl font-bold mb-2">Get new posts in your inbox</h2>
           <p className="text-sage/80 text-sm mb-6">
-            Emotion-led content, self-care ideas, and early access to new kits.
+            Gifting ideas, festival guides, and early access to new hampers.
           </p>
           <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
             <input
