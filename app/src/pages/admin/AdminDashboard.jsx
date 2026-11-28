@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { getOrders, getCategories, deleteProduct, optimizeExistingImages } from '../../services/api'
+import { getOrders, getCategories, deleteProduct, optimizeExistingImages, getTestimonials } from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
 import { useBlog } from '../../context/BlogContext'
 import { useProducts } from '../../context/ProductsContext'
@@ -8,6 +8,7 @@ import AdminBlogModal from '../../components/AdminBlogModal'
 import AdminProductModal from '../../components/AdminProductModal'
 import AdminCategoryModal from '../../components/AdminCategoryModal'
 import AdminCategoryContentModal from '../../components/AdminCategoryContentModal'
+import AdminTestimonialModal from '../../components/AdminTestimonialModal'
 import StatusToast from '../../components/Toast'
 
 const categoryTypes = ['Festival', 'Occasion']
@@ -82,6 +83,7 @@ export default function AdminDashboard() {
             { key: 'products',   label: 'Products' },
             { key: 'categories', label: 'Categories' },
             { key: 'blog',       label: 'Blog Posts' },
+            { key: 'testimonials', label: 'Testimonials' },
           ].map(t => (
             <button
               key={t.key}
@@ -99,6 +101,8 @@ export default function AdminDashboard() {
 
         {tab === 'blog' ? (
           <AdminBlogPanel />
+        ) : tab === 'testimonials' ? (
+          <AdminTestimonialsPanel />
         ) : tab === 'products' ? (
           <AdminProductsPanel />
         ) : tab === 'categories' ? (
@@ -565,6 +569,123 @@ function AdminCategoriesPanel() {
           onClose={() => setEditingCategory(null)}
           onSaved={refetch}
           onToast={showToast}
+        />
+      )}
+    </div>
+  )
+}
+
+// Testimonials shown on the Home page. Admins see drafts too ("Hidden" rows).
+function AdminTestimonialsPanel() {
+  const [testimonials, setTestimonials] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [editing, setEditing] = useState(null)
+  const [showAddModal, setShowAddModal] = useState(false)
+  const [toast, setToast] = useState(null)
+
+  function refetch() {
+    return getTestimonials()
+      .then(setTestimonials)
+      .finally(() => setLoading(false))
+  }
+
+  useEffect(() => {
+    refetch()
+  }, [])
+
+  function showToast(message, type) {
+    setToast({ message, type })
+  }
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-5">
+        <p className="text-gray-400 text-sm">
+          {testimonials.length} testimonial{testimonials.length !== 1 ? 's' : ''} · shown on the Home page in this order
+        </p>
+        <button
+          onClick={() => setShowAddModal(true)}
+          className="bg-forest text-white text-sm font-medium px-5 py-2.5 rounded-xl hover:bg-forest/90 transition-colors"
+        >
+          + New Testimonial
+        </button>
+      </div>
+
+      {loading ? (
+        <p className="text-gray-400 text-sm text-center py-20">Loading testimonials...</p>
+      ) : testimonials.length === 0 ? (
+        <div className="text-center py-20 text-gray-400">
+          <p className="text-lg mb-1">No testimonials yet</p>
+          <p className="text-sm">Add a real customer review — the Home page shows it automatically</p>
+        </div>
+      ) : (
+        <div className="bg-white rounded-2xl border border-taupe overflow-x-auto">
+          <table className="w-full text-sm min-w-[640px]">
+            <thead>
+              <tr className="border-b border-taupe bg-cream">
+                <th className="text-left px-6 py-4 text-forest font-semibold">Customer</th>
+                <th className="text-left px-6 py-4 text-forest font-semibold">Testimonial</th>
+                <th className="text-left px-6 py-4 text-forest font-semibold">Media</th>
+                <th className="text-left px-6 py-4 text-forest font-semibold">Status</th>
+                <th className="px-6 py-4"/>
+              </tr>
+            </thead>
+            <tbody>
+              {testimonials.map((t, i) => (
+                <tr key={t.id} className={`border-b border-taupe last:border-0 hover:bg-cream/50 transition-colors ${i % 2 === 0 ? '' : 'bg-cream/30'}`}>
+                  <td className="px-6 py-4">
+                    <div className="flex items-center gap-3">
+                      {t.image ? (
+                        <img src={t.image} alt="" className="w-9 h-9 rounded-full object-cover border border-taupe shrink-0" />
+                      ) : (
+                        <div className="w-9 h-9 rounded-full bg-sage/30 shrink-0" />
+                      )}
+                      <div>
+                        <p className="text-forest font-medium">{t.customerName}</p>
+                        {t.location && <p className="text-gray-400 text-xs">{t.location}</p>}
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 text-gray-500 max-w-xs">
+                    <p className="line-clamp-2">{t.quote}</p>
+                  </td>
+                  <td className="px-6 py-4 text-gray-400 text-xs">
+                    {[t.image && 'Photo', t.video && 'Video'].filter(Boolean).join(' + ') || 'Text only'}
+                  </td>
+                  <td className="px-6 py-4 text-xs">
+                    {t.isPublished
+                      ? <span className="text-forest font-semibold">Live</span>
+                      : <span className="text-gray-400">Hidden</span>}
+                  </td>
+                  <td className="px-6 py-4">
+                    <button
+                      onClick={() => setEditing(t)}
+                      className="text-forest text-xs font-semibold hover:underline"
+                    >
+                      Edit →
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {(showAddModal || editing) && (
+        <AdminTestimonialModal
+          testimonial={editing}
+          onClose={() => { setShowAddModal(false); setEditing(null) }}
+          onSaved={refetch}
+          onToast={showToast}
+        />
+      )}
+
+      {toast && (
+        <StatusToast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
         />
       )}
     </div>

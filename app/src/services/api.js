@@ -357,3 +357,41 @@ export async function deleteCategory(id) {
   if (!res.ok) throw new Error(data.message || 'Failed to delete category')
   return data
 }
+
+// Testimonials shown on the Home page. Logged-out visitors get published ones only; an admin
+// session also gets unpublished drafts.
+export async function getTestimonials() {
+  const res = await apiFetch(`${BASE_URL}/testimonials`)
+  if (!res.ok) return []
+  return res.json()
+}
+
+// testimonial: { customerName, location, quote, image, video, isPublished, sortOrder }
+export async function createTestimonial(testimonial) {
+  const res = await apiFetch(`${BASE_URL}/testimonials`, {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify(testimonial),
+  })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.message || 'Failed to add testimonial')
+  return data
+}
+
+export async function updateTestimonial(id, testimonial) {
+  const res = await apiFetch(`${BASE_URL}/testimonials/${id}`, {
+    method:  'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify(testimonial),
+  })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.message || 'Failed to update testimonial')
+  return data
+}
+
+export async function deleteTestimonial(id) {
+  const res = await apiFetch(`${BASE_URL}/testimonials/${id}`, { method: 'DELETE' })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.message || 'Failed to delete testimonial')
+  return data
+}

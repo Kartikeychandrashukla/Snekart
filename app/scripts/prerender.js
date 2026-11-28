@@ -44,10 +44,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
 
 // GET with a timeout and exponential backoff (2s, 4s, 8s, 16s, 30s …). A cold API on Render can
 // take ~1 minute to wake up. allow404: return null for a genuine 404 instead of retrying.
-async function getJson(path, { allow404 = false } = {}) {
+// optional: after all attempts, warn and return null instead of failing the build.
+async function getJson(path, { allow404 = false, optional = false, attempts = ATTEMPTS } = {}) {
   const url = `${API_HOST}${path}`
   let lastError
-  for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+  for (let attempt = 1; attempt <= attempts; attempt++) {
     try {
       const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS), headers: { Accept: 'application/json' } })
       if (res.status === 404 && allow404) return null
@@ -58,11 +59,15 @@ async function getJson(path, { allow404 = false } = {}) {
     } catch (err) {
       lastError = err
     }
-    if (attempt < ATTEMPTS) {
+    if (attempt < attempts) {
       const wait = Math.min(2000 * 2 ** (attempt - 1), 30_000)
-      console.warn(`prerender: ${path} attempt ${attempt}/${ATTEMPTS} failed (${lastError.message}); retrying in ${wait / 1000}s`)
+      console.warn(`prerender: ${path} attempt ${attempt}/${attempts} failed (${lastError.message}); retrying in ${wait / 1000}s`)
       await sleep(wait)
     }
+  }
+  if (optional) {
+    console.warn(`prerender: WARNING — skipping ${url} (${lastError?.message}); building without it`)
+    return null
   }
   fail(`could not fetch ${url} (${lastError?.message})`)
 }
@@ -89,6 +94,9 @@ for (const type of ['Festival', 'Occasion']) {
 }
 const products = await getJson('/api/products')
 const posts = await getJson('/api/blogposts')
+// Home-page testimonials are nice-to-have: if the endpoint is unavailable (e.g. before the
+// testimonials migration has been run), build without them rather than failing.
+const testimonials = (await getJson('/api/testimonials', { optional: true, attempts: 3 })) ?? []
 
 if (!ALLOW_EMPTY) {
   if (products.length === 0) fail('the API returned no products. Set PRERENDER_ALLOW_EMPTY=1 if that is intended.')
@@ -165,7 +173,11 @@ function writePage(route, contents) {
 
 const written = []
 for (const r of routes) {
-  const preload = { route: r.route, ...shared, ...(r.product && { product: r.product }), ...(r.post && { post: r.post }) }
+  const preload = {
+    route: r.route, ...shared,
+    ...(r.route === '/' && { testimonials }),
+    ...(r.product && { product: r.product }), ...(r.post && { post: r.post }),
+  }
   const { html, seo } = await render(r.route, preload)
   if (!seo) fail(`${r.route} rendered without a <Seo> component.`)
   if (seo.noindex) fail(`${r.route} rendered as "not found" — its data didn't match the route.`)
