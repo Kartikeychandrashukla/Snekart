@@ -13,6 +13,7 @@ BEGIN
            p.price, p.costprice, p.description, p.items, p.image, p.images, p.specifications,
            p.sellername, p.sellerrating, p.badge, p.instock
     FROM products p
-    ORDER BY p.tier, p.id;
+    LEFT JOIN tiers t ON t.id = p.tier
+    ORDER BY t.sortorder NULLS LAST, p.tier, p.id;  -- tiers in their Admin order
 END;
 $$;

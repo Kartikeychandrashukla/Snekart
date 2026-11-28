@@ -8,18 +8,17 @@ namespace SnekartApi.Services
     public class ProductService : IProductService
     {
         private readonly IProductRepository _repo;
+        private readonly ITierRepository _tiers;
 
-        private static readonly Dictionary<int, string> TierLabels = new()
-        {
-            [1] = "Starter Kit",
-            [2] = "Core Kit",
-            [3] = "Premium Kit",
-        };
-
-        public ProductService(IProductRepository repo)
+        public ProductService(IProductRepository repo, ITierRepository tiers)
         {
             _repo = repo;
+            _tiers = tiers;
         }
+
+        // Tiers live in the database (Admin → Tiers). The product keeps a copy of the tier's name.
+        private async Task<string?> TierLabelAsync(int tierId) =>
+            (await _tiers.GetAllAsync()).FirstOrDefault(t => t.Id == tierId)?.Name;
 
         public async Task<List<Product>> GetAllProductsAsync()
         {
@@ -33,9 +32,13 @@ namespace SnekartApi.Services
 
         public async Task<ProductResult> CreateProductAsync(ProductRequest req)
         {
+            var tierLabel = await TierLabelAsync(req.Tier);
+            if (tierLabel == null)
+                return new ProductResult { Success = false, Message = "Choose a tier for this product." };
+
             try
             {
-                var product = MapToProduct(req);
+                var product = MapToProduct(req, tierLabel);
                 await _repo.AddAsync(product);
                 return new ProductResult { Success = true, Message = "Product added successfully.", Product = product };
             }
@@ -47,9 +50,13 @@ namespace SnekartApi.Services
 
         public async Task<ProductResult> UpdateProductAsync(int id, ProductRequest req)
         {
+            var tierLabel = await TierLabelAsync(req.Tier);
+            if (tierLabel == null)
+                return new ProductResult { Success = false, Message = "Choose a tier for this product." };
+
             try
             {
-                var product = MapToProduct(req);
+                var product = MapToProduct(req, tierLabel);
                 var updated = await _repo.UpdateAsync(id, product);
                 if (!updated)
                     return new ProductResult { Success = false, NotFound = true, Message = "Product not found." };
@@ -78,12 +85,12 @@ namespace SnekartApi.Services
             }
         }
 
-        private static Product MapToProduct(ProductRequest req)
+        private static Product MapToProduct(ProductRequest req, string tierLabel)
         {
             return new Product
             {
                 Tier        = req.Tier,
-                TierLabel   = TierLabels.GetValueOrDefault(req.Tier, "Kit"),
+                TierLabel   = tierLabel,
                 Name        = req.Name,
                 Slug        = string.IsNullOrWhiteSpace(req.Slug) ? Slugify(req.Name) : Slugify(req.Slug),
                 Emotion     = new(), // emotions are no longer used; the DB column stays, always empty

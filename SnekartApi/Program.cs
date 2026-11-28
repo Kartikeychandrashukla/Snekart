@@ -39,6 +39,8 @@ builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ITestimonialRepository, TestimonialRepository>();
 builder.Services.AddScoped<ITestimonialService, TestimonialService>();
+builder.Services.AddScoped<ITierRepository, TierRepository>();
+builder.Services.AddScoped<ITierService, TierService>();
 // Holds resized image thumbnails (see UploadsController.GetImage). Sizes are in bytes, so this
 // caps thumbnails at ~50 MB — well within the host's memory.
 builder.Services.AddMemoryCache(o => o.SizeLimit = 50 * 1024 * 1024);
@@ -130,7 +132,7 @@ app.UseCors("ReactApp");
 app.UseRateLimiter();
 app.UseMiddleware<SessionMiddleware>();
 
-// After a successful create/update/delete of a product, blog post, category or testimonial, ask for a frontend
+// After a successful create/update/delete of a product, blog post, category, testimonial or tier, ask for a frontend
 // rebuild so the pre-rendered pages and sitemap pick it up. Reviews (/api/products/{slug}/reviews)
 // aren't part of the pre-rendered HTML, so they don't trigger one.
 app.Use(async (context, next) =>
@@ -143,7 +145,8 @@ app.Use(async (context, next) =>
 
     var path = request.Path;
     var isContent = path.StartsWithSegments("/api/products") || path.StartsWithSegments("/api/blogposts") ||
-                    path.StartsWithSegments("/api/categories") || path.StartsWithSegments("/api/testimonials");
+                    path.StartsWithSegments("/api/categories") || path.StartsWithSegments("/api/testimonials") ||
+                    path.StartsWithSegments("/api/tiers");
     if (!isContent || path.Value!.Contains("/reviews", StringComparison.OrdinalIgnoreCase)) return;
 
     context.RequestServices.GetRequiredService<IDeployHookTrigger>().Request($"{request.Method} {path}");
