@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react'
 
 // Data fetched at build time by scripts/prerender.js, so pages render with real content
 // instead of "Loading…". Shape:
-//   { route, products, posts, categories: { Festival, Occasion }, testimonials? (Home only), product?, post? }
+//   { route, products, posts, categories: { Festival, Occasion }, tiers, testimonials? (Home only), product?, post? }
 // The same object is embedded in each page as <script id="__SNEKART_DATA__"> so the browser
 // starts from exactly what the HTML was rendered with (needed for hydration).
 // It's only a head start: contexts and pages still fetch fresh data from the API afterwards.

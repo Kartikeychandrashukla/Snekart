@@ -1,11 +1,8 @@
 import { useEffect, useState } from 'react'
+import { useTiers } from '../context/TiersContext'
+import { tierPriceRange, priceOutsideTier } from '../utils/tiers'
 import { createProduct, updateProduct, deleteProduct, uploadProductImage, deleteUploadedImage, getCategories } from '../services/api'
 
-const tierOptions = [
-  { value: 1, label: 'Starter Kit (₹399–599)' },
-  { value: 2, label: 'Core Kit (₹799–1,299)' },
-  { value: 3, label: 'Premium Kit (₹1,999–5,000)' },
-]
 
 // Each entry pairs the form field with the Category `type` value the backend expects
 const categoryFields = [
@@ -15,11 +12,11 @@ const categoryFields = [
 
 const MAX_GALLERY_IMAGES = 4 // plus 1 primary image = 5 total
 
-function toFormState(product) {
+function toFormState(product, defaultTier) {
   return {
     name:        product?.name ?? '',
     slug:        product?.slug ?? '',
-    tier:        product?.tier ?? 1,
+    tier:        product?.tier ?? defaultTier ?? '',
     price:       product?.price ?? '',
     costPrice:   product?.costPrice ?? '',
     description: product?.description ?? '',
@@ -35,7 +32,10 @@ function toFormState(product) {
 
 export default function AdminProductModal({ product, onClose, onSaved, onToast }) {
   const isEdit = !!product
-  const [form, setForm] = useState(toFormState(product))
+  // Tiers come from Admin → Tiers; a new product starts on the first one.
+  const { tiers } = useTiers()
+  const [form, setForm] = useState(() => toFormState(product, tiers[0]?.id))
+  const selectedTier = tiers.find(t => t.id === Number(form.tier))
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -121,6 +121,10 @@ export default function AdminProductModal({ product, onClose, onSaved, onToast }
       setError('Name and price are required.')
       return
     }
+    if (!form.tier) {
+      setError('Choose a tier (add one in the Tiers tab first if the list is empty).')
+      return
+    }
 
     const payload = {
       tier:        Number(form.tier),
@@ -203,8 +207,13 @@ export default function AdminProductModal({ product, onClose, onSaved, onToast }
                 onChange={e => setField('tier', e.target.value)}
                 className="w-full bg-cream border border-taupe rounded-xl px-4 py-2.5 text-sm text-forest outline-none focus:border-forest transition-colors"
               >
-                {tierOptions.map(t => (
-                  <option key={t.value} value={t.value}>{t.label}</option>
+                {!form.tier && <option value="">{tiers.length === 0 ? 'No tiers yet — add one in the Tiers tab' : 'Choose a tier…'}</option>}
+                {/* Keep a product's current tier selectable even if it was deleted meanwhile */}
+                {form.tier && !selectedTier && <option value={form.tier}>{product?.tierLabel ?? 'Current tier'}</option>}
+                {tiers.map(t => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}{tierPriceRange(t) ? ` (${tierPriceRange(t)})` : ''}
+                  </option>
                 ))}
               </select>
             </div>
@@ -229,6 +238,11 @@ export default function AdminProductModal({ product, onClose, onSaved, onToast }
                 onChange={e => setField('price', e.target.value)}
                 className="w-full bg-cream border border-taupe rounded-xl px-4 py-2.5 text-sm text-forest outline-none focus:border-forest transition-colors"
               />
+              {priceOutsideTier(selectedTier, form.price) && (
+                <p className="text-xs text-marigold mt-1">
+                  Outside the {selectedTier.name} range ({tierPriceRange(selectedTier)}) — fine if intended.
+                </p>
+              )}
             </div>
             <div>
               <label className="text-xs text-gray-400 mb-1 block">Cost Price (₹)</label>

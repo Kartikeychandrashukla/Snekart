@@ -97,6 +97,8 @@ const posts = await getJson('/api/blogposts')
 // Home-page testimonials are nice-to-have: if the endpoint is unavailable (e.g. before the
 // testimonials migration has been run), build without them rather than failing.
 const testimonials = (await getJson('/api/testimonials', { optional: true, attempts: 3 })) ?? []
+// Tier names/colours for badges. Optional too: without them badges fall back to default colours.
+const tiers = (await getJson('/api/tiers', { optional: true, attempts: 3 })) ?? []
 
 if (!ALLOW_EMPTY) {
   if (products.length === 0) fail('the API returned no products. Set PRERENDER_ALLOW_EMPTY=1 if that is intended.')
@@ -108,7 +110,7 @@ const productDetails = (await mapLimit(products, 4, p => getJson(`/api/products/
 const postDetails = (await mapLimit(posts, 4, p => getJson(`/api/blogposts/${encodeURIComponent(p.slug)}`, { allow404: true }))).filter(Boolean)
 
 // ── 2. Routes ───────────────────────────────────────────────────────────────────────────────
-const shared = { products, posts, categories }
+const shared = { products, posts, categories, tiers }
 const routes = [
   ...['/', '/about', '/blog', '/festivals', '/occasions'].map(route => ({ route })),
   ...Object.entries(categories).flatMap(([type, list]) =>

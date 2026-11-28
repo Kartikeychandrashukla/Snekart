@@ -2,6 +2,7 @@ import { AuthProvider } from './context/AuthContext.jsx'
 import { CartProvider } from './context/CartContext.jsx'
 import { ProductsProvider } from './context/ProductsContext.jsx'
 import { BlogProvider } from './context/BlogContext.jsx'
+import { TiersProvider } from './context/TiersContext.jsx'
 import { PreloadProvider } from './ssr/preload.js'
 
 // The app's context tree, shared by the browser entry (main.jsx) and the build-time render
@@ -12,9 +13,11 @@ export default function AppProviders({ preload, deferStoredCart = false, childre
       <AuthProvider>
         <CartProvider deferStoredCart={deferStoredCart}>
           <ProductsProvider>
-            <BlogProvider>
-              {children}
-            </BlogProvider>
+            <TiersProvider>
+              <BlogProvider>
+                {children}
+              </BlogProvider>
+            </TiersProvider>
           </ProductsProvider>
         </CartProvider>
       </AuthProvider>

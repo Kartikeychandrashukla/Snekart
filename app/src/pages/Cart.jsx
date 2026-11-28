@@ -1,5 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
+import { useTiers } from '../context/TiersContext'
+import { tierBadgeClass } from '../utils/tiers'
 
 const DELIVERY_CHARGE = 80
 const FREE_DELIVERY_ABOVE = 2000
@@ -132,7 +134,7 @@ export default function Cart() {
 
 // ── Cart Item Row ─────────────────────────────────────────────────────────────
 function CartItem({ item, onQtyChange, onRemove }) {
-  const tierColor = { 1: 'bg-warm', 2: 'bg-sage', 3: 'bg-forest text-white' }
+  const { tiers } = useTiers()
 
   return (
     <div className="bg-white rounded-2xl border border-taupe p-4 flex gap-4">
@@ -146,7 +148,7 @@ function CartItem({ item, onQtyChange, onRemove }) {
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${tierColor[item.tier] || 'bg-taupe'} text-forest`}>
+            <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${tierBadgeClass(tiers, item.tier)}`}>
               {item.tierLabel}
             </span>
             <h3 className="text-forest font-semibold text-sm mt-1.5 leading-snug truncate">

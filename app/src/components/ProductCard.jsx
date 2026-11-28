@@ -2,13 +2,10 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { thumbnailUrl, thumbnailSrcSet } from '../utils/images'
 import { useCart } from '../context/CartContext'
+import { useTiers } from '../context/TiersContext'
+import { tierBadgeClass } from '../utils/tiers'
 
 // ── Shared style maps ─────────────────────────────────────────────────────────
-export const tierStyle = {
-  1: 'bg-warm text-forest',
-  2: 'bg-sage text-forest',
-  3: 'bg-forest text-white',
-}
 
 // One consistent color per category TYPE rather than per value — Festival/Occasion
 // values are now admin-defined and open-ended, so a fixed per-value map can't cover them all.
@@ -52,6 +49,7 @@ export function Toast({ name, onClose }) {
 // priority: set for the first cards on screen so their image loads right away (it's usually
 // the page's largest element); the rest lazy-load as the user scrolls.
 export default function ProductCard({ product, onAdd, isAdmin, onEdit, priority = false }) {
+  const { tiers } = useTiers()
   return (
     <div className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col">
 
@@ -85,7 +83,7 @@ export default function ProductCard({ product, onAdd, isAdmin, onEdit, priority 
 
       <div className="p-4 flex flex-col flex-1">
         <div className="flex items-center gap-2 mb-2 flex-wrap">
-          <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${tierStyle[product.tier]}`}>
+          <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${tierBadgeClass(tiers, product.tier)}`}>
             {product.tierLabel}
           </span>
           {product.festival?.map(f => (

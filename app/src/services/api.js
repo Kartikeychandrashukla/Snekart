@@ -395,3 +395,40 @@ export async function deleteTestimonial(id) {
   if (!res.ok) throw new Error(data.message || 'Failed to delete testimonial')
   return data
 }
+
+// Product tiers (Admin → Tiers). Public read; writes need an admin session.
+// tier: { name, priceMin, priceMax, color, sortOrder }
+export async function getTiers() {
+  const res = await apiFetch(`${BASE_URL}/tiers`)
+  if (!res.ok) return []
+  return res.json()
+}
+
+export async function createTier(tier) {
+  const res = await apiFetch(`${BASE_URL}/tiers`, {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify(tier),
+  })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.message || 'Failed to add tier')
+  return data
+}
+
+export async function updateTier(id, tier) {
+  const res = await apiFetch(`${BASE_URL}/tiers/${id}`, {
+    method:  'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify(tier),
+  })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.message || 'Failed to update tier')
+  return data
+}
+
+export async function deleteTier(id) {
+  const res = await apiFetch(`${BASE_URL}/tiers/${id}`, { method: 'DELETE' })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.message || 'Failed to delete tier')
+  return data
+}

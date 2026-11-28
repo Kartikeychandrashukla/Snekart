@@ -9,6 +9,9 @@ import AdminProductModal from '../../components/AdminProductModal'
 import AdminCategoryModal from '../../components/AdminCategoryModal'
 import AdminCategoryContentModal from '../../components/AdminCategoryContentModal'
 import AdminTestimonialModal from '../../components/AdminTestimonialModal'
+import AdminTierModal from '../../components/AdminTierModal'
+import { useTiers } from '../../context/TiersContext'
+import { TIER_COLORS, tierPriceRange } from '../../utils/tiers'
 import StatusToast from '../../components/Toast'
 
 const categoryTypes = ['Festival', 'Occasion']
@@ -82,6 +85,7 @@ export default function AdminDashboard() {
             { key: 'orders',     label: 'Orders' },
             { key: 'products',   label: 'Products' },
             { key: 'categories', label: 'Categories' },
+            { key: 'tiers',      label: 'Tiers' },
             { key: 'blog',       label: 'Blog Posts' },
             { key: 'testimonials', label: 'Testimonials' },
           ].map(t => (
@@ -103,6 +107,8 @@ export default function AdminDashboard() {
           <AdminBlogPanel />
         ) : tab === 'testimonials' ? (
           <AdminTestimonialsPanel />
+        ) : tab === 'tiers' ? (
+          <AdminTiersPanel />
         ) : tab === 'products' ? (
           <AdminProductsPanel />
         ) : tab === 'categories' ? (
@@ -678,6 +684,95 @@ function AdminTestimonialsPanel() {
           onClose={() => { setShowAddModal(false); setEditing(null) }}
           onSaved={refetch}
           onToast={showToast}
+        />
+      )}
+
+      {toast && (
+        <StatusToast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
+    </div>
+  )
+}
+
+// Product tiers (price levels). The product form's Tier dropdown and every tier badge use this list.
+function AdminTiersPanel() {
+  const { tiers, refetch } = useTiers()
+  const { products, refetch: refetchProducts } = useProducts()
+  const [editing, setEditing] = useState(null)
+  const [showAddModal, setShowAddModal] = useState(false)
+  const [toast, setToast] = useState(null)
+
+  const countFor = id => products.filter(p => p.tier === id).length
+  const nextOrder = tiers.reduce((max, t) => Math.max(max, t.sortOrder), 0) + 1
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-5">
+        <p className="text-gray-400 text-sm">{tiers.length} tier{tiers.length !== 1 ? 's' : ''} · shown in this order</p>
+        <button
+          onClick={() => setShowAddModal(true)}
+          className="bg-forest text-white text-sm font-medium px-5 py-2.5 rounded-xl hover:bg-forest/90 transition-colors"
+        >
+          + New Tier
+        </button>
+      </div>
+
+      {tiers.length === 0 ? (
+        <div className="text-center py-20 text-gray-400">
+          <p className="text-lg mb-1">No tiers yet</p>
+          <p className="text-sm">Add one so products can be given a price level</p>
+        </div>
+      ) : (
+        <div className="bg-white rounded-2xl border border-taupe overflow-x-auto">
+          <table className="w-full text-sm min-w-[560px]">
+            <thead>
+              <tr className="border-b border-taupe bg-cream">
+                <th className="text-left px-6 py-4 text-forest font-semibold">Tier</th>
+                <th className="text-left px-6 py-4 text-forest font-semibold">Price range</th>
+                <th className="text-left px-6 py-4 text-forest font-semibold">Products</th>
+                <th className="text-left px-6 py-4 text-forest font-semibold">Order</th>
+                <th className="px-6 py-4"/>
+              </tr>
+            </thead>
+            <tbody>
+              {tiers.map((t, i) => (
+                <tr key={t.id} className={`border-b border-taupe last:border-0 hover:bg-cream/50 transition-colors ${i % 2 === 0 ? '' : 'bg-cream/30'}`}>
+                  <td className="px-6 py-4">
+                    <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${(TIER_COLORS[t.color] ?? TIER_COLORS.taupe).badge}`}>
+                      {t.name}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 text-gray-500">{tierPriceRange(t) || '—'}</td>
+                  <td className="px-6 py-4 text-gray-500">{countFor(t.id)}</td>
+                  <td className="px-6 py-4 text-gray-400 text-xs">{t.sortOrder}</td>
+                  <td className="px-6 py-4">
+                    <button
+                      onClick={() => setEditing(t)}
+                      className="text-forest text-xs font-semibold hover:underline"
+                    >
+                      Edit →
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {(showAddModal || editing) && (
+        <AdminTierModal
+          tier={editing}
+          nextOrder={nextOrder}
+          productCount={editing ? countFor(editing.id) : 0}
+          onClose={() => { setShowAddModal(false); setEditing(null) }}
+          // A rename also renames the tier on its products, so reload both.
+          onSaved={() => Promise.all([refetch(), refetchProducts()])}
+          onToast={(message, type) => setToast({ message, type })}
         />
       )}
 

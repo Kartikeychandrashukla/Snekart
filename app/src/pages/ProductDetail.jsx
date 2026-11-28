@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getProductBySlug } from '../services/api'
 import { useProducts } from '../context/ProductsContext'
-import ProductCard, { Toast, tierStyle, festivalBadgeStyle, occasionBadgeStyle, deslugify, useAddToCart } from '../components/ProductCard'
+import { useTiers } from '../context/TiersContext'
+import { tierBadgeClass } from '../utils/tiers'
+import ProductCard, { Toast, festivalBadgeStyle, occasionBadgeStyle, deslugify, useAddToCart } from '../components/ProductCard'
 import ReviewsSection from '../components/ReviewSection';
 import ProductImageGallery from '../components/ProductImageGallery'
 import Seo from '../components/Seo'
@@ -13,6 +15,7 @@ export default function ProductDetail() {
   const { slug } = useParams()
   const navigate = useNavigate()
   const { products } = useProducts()
+  const { tiers } = useTiers()
   const { handleAdd, toast, clearToast } = useAddToCart()
   // Pre-rendered page: start from the build-time product, so the HTML has the full page.
   const preloaded = usePreload().product
@@ -101,7 +104,7 @@ export default function ProductDetail() {
           {/* ── Info ──────────────────────────────────────────────────────── */}
           <div className="flex flex-col">
             <div className="flex items-center gap-2 mb-3 flex-wrap">
-              <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${tierStyle[product.tier]}`}>
+              <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${tierBadgeClass(tiers, product.tier)}`}>
                 {product.tierLabel}
               </span>
               {product.festival?.map(f => (
