@@ -68,10 +68,10 @@ export default function Footer() {
         <div>
           <h4 className="text-white font-semibold text-sm mb-4 uppercase tracking-wider">Our Promise</h4>
           <ul className="space-y-2 text-sage text-sm">
-            <li>Clean & Conscious</li>
-            <li>Backed by Care</li>
-            <li>Quality You Can Trust</li>
-            <li>For Everyone</li>
+            <li>Handpicked Quality</li>
+            <li>Delivered Across Lucknow</li>
+            <li>Corporate & Bulk Orders</li>
+            <li>Personalised Gifting</li>
           </ul>
         </div>
 

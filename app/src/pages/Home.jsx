@@ -1,5 +1,8 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useProducts } from '../context/ProductsContext'
+import { usePreload } from '../ssr/preload'
+import { getTestimonials } from '../services/api'
 import heroImage from '../assets/hero.jpeg'
 import { thumbnailUrl } from '../utils/images'
 import Seo from '../components/Seo'
@@ -11,16 +14,32 @@ function BadgeIcon() { return <svg className="w-6 h-6 text-forest/60" fill="none
 function GlobeIcon() { return <svg className="w-6 h-6 text-forest/60" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418"/></svg> }
 
 const valueProps = [
-  { Icon: LeafIcon,  title: 'Clean & Conscious',      desc: 'We choose only what\'s good for you.' },
-  { Icon: HeartIcon, title: 'Backed by Care',          desc: 'Mindful products for emotional wellbeing.' },
-  { Icon: BadgeIcon, title: 'Quality You Can Trust',   desc: 'Handpicked, tested and made with intention.' },
-  { Icon: GlobeIcon, title: 'For Everyone',            desc: 'Designed for all emotions, ages and walks of life.' },
+  { Icon: LeafIcon,  title: 'Handpicked Quality',      desc: 'Every item is chosen, checked and packed by hand.' },
+  { Icon: GlobeIcon, title: 'Delivered Across Lucknow', desc: 'To homes and offices all over the city.' },
+  { Icon: BadgeIcon, title: 'Corporate & Bulk Orders', desc: 'Hampers for teams, clients and events.' },
+  { Icon: HeartIcon, title: 'Personalised Gifting',    desc: 'Put together for the person and the moment.' },
 ]
 
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function Home() {
   const { products } = useProducts()
-  const featuredKits = products.filter(p => p.badge).slice(0, 4)
+  const preload = usePreload()
+  // Products with a badge (set in Admin) are featured; until any have one, show the first few.
+  const badged = products.filter(p => p.badge)
+  const featuredKits = (badged.length > 0 ? badged : products).slice(0, 4)
+  // Link the Corporate card to its own page only while that occasion exists.
+  const hasCorporate = preload.categories?.Occasion?.some(c => c.slug === 'corporate')
+
+  // Testimonials are written in Admin → Testimonials. The pre-rendered page starts with the
+  // build-time list, then refreshes it quietly (same pattern as products).
+  const [testimonials, setTestimonials] = useState(() => preload.testimonials ?? [])
+  useEffect(() => {
+    getTestimonials()
+      // An admin's session also returns hidden drafts — the Home page only ever shows published ones.
+      .then(list => list.filter(t => t.isPublished))
+      .then(fresh => { if (fresh.length > 0 || !preload.testimonials) setTestimonials(fresh) })
+      .catch(() => {})
+  }, [preload.testimonials])
 
   return (
     <div className="bg-cream">
@@ -39,16 +58,16 @@ export default function Home() {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-8 py-16">
           <div className="max-w-xl">
             <h1 className="text-5xl lg:text-6xl font-bold text-forest leading-tight mb-5">
-              Every Emotion.<br />The Right Care.
+              Gift Hampers,<br />Thoughtfully Curated.
             </h1>
             <p className="text-black text-lg leading-relaxed mb-8 max-w-md">
-              Personalized wellness kits crafted for every emotion and every you.
+              Curated hampers for festivals, weddings, birthdays and corporate gifting — delivered across Lucknow.
             </p>
             <Link
               to="/occasions"
               className="inline-block bg-forest text-white text-sm font-medium px-7 py-3 rounded-lg hover:bg-forest/90 transition-colors"
             >
-              Explore Kits
+              Explore Hampers
             </Link>
           </div>
         </div>
@@ -58,16 +77,16 @@ export default function Home() {
       <section className="bg-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-8">
           <h2 className="text-3xl font-bold text-forest text-center mb-2">
-            Three Ways to Find Your Kit
+            Find the Right Hamper
           </h2>
           <p className="text-gray-400 text-center text-sm mb-10">
-            Shop by how you feel, what you're celebrating, or what the moment calls for.
+            Shop by the festival you're celebrating, the occasion you're marking, or gifts for your team and clients.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             {[
-              { to: '/emotions',  title: 'Shop by Emotion',  desc: 'Kits matched to how you feel right now.' },
-              { to: '/festivals', title: 'Shop by Festival', desc: 'Kits made for the festivities.' },
-              { to: '/occasions', title: 'Shop by Occasion', desc: 'The right gift for the moment.' },
+              { to: '/festivals', title: 'Shop by Festival', desc: 'Hampers for Diwali, Christmas, New Year and more.' },
+              { to: '/occasions', title: 'Shop by Occasion', desc: 'Weddings, engagements, birthdays and every milestone.' },
+              { to: hasCorporate ? '/occasions/corporate' : '/occasions', title: 'Corporate Gifting', desc: 'Hampers for employees, clients and partners.' },
             ].map(card => (
               <Link
                 key={card.to}
@@ -89,20 +108,21 @@ export default function Home() {
           {/* Left text */}
           <div className="lg:w-80 shrink-0">
             <h2 className="text-4xl font-bold text-forest leading-tight mb-4">
-              Curated Kits.<br />Real Impact.
+              Curated Hampers.<br />Made to Impress.
             </h2>
             <p className="text-gray-500 text-sm leading-relaxed mb-7">
-              Each kit is mindfully designed with products that support, uplift and bring balance to your emotional wellbeing.
+              Every hamper is handpicked and beautifully packed — the kind of gift people remember.
             </p>
             <Link
               to="/occasions"
               className="inline-block bg-forest text-white text-sm font-medium px-6 py-3 rounded-lg hover:bg-forest/90 transition-colors"
             >
-              Shop All Kits
+              Shop All Hampers
             </Link>
           </div>
 
           {/* Right kit images */}
+          {featuredKits.length > 0 && (
           <div className="w-full lg:flex-1 min-w-0 flex gap-4 overflow-x-auto pb-1">
             {featuredKits.map(kit => (
               <Link key={kit.id} to={`/shop/${kit.slug}`} className="shrink-0 group">
@@ -120,6 +140,7 @@ export default function Home() {
               </Link>
             ))}
           </div>
+          )}
         </div>
       </section>
 
@@ -138,11 +159,44 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── TESTIMONIAL ──────────────────────────────────────────────────── */}
-      <section className="bg-forest py-16">
-        <div className="max-w-5xl mx-auto px-4 sm:px-8 flex flex-col md:flex-row items-center gap-10">
+      {/* ── TESTIMONIALS (Admin → Testimonials; hidden until there is one) ──── */}
+      {testimonials.length > 0 && <Testimonials items={testimonials} />}
 
-          {/* Illustration placeholder */}
+    </div>
+  )
+}
+
+// One testimonial at a time, in the dark-green band. Arrows appear when there is more than one.
+// Media: a video (with the photo as its cover) if set, otherwise the photo in a circle,
+// otherwise the original illustration.
+function Testimonials({ items }) {
+  const [index, setIndex] = useState(0)
+  const t = items[Math.min(index, items.length - 1)]
+  const go = step => setIndex(i => (i + step + items.length) % items.length)
+  const long = t.quote.length > 220
+
+  return (
+    <section className="bg-forest py-16" aria-label="What our customers say">
+      <div className="max-w-5xl mx-auto px-4 sm:px-8 flex flex-col md:flex-row items-center gap-10">
+
+        {t.video ? (
+          <video
+            key={t.id}
+            src={t.video}
+            poster={t.image || undefined}
+            controls
+            playsInline
+            preload="metadata"
+            className="shrink-0 w-48 h-64 rounded-2xl object-cover bg-sage/20"
+          />
+        ) : t.image ? (
+          <img
+            src={t.image}
+            alt={t.customerName}
+            loading="lazy"
+            className="shrink-0 w-32 h-32 rounded-full object-cover border-2 border-sage/40"
+          />
+        ) : (
           <div className="shrink-0 w-32 h-32 rounded-full bg-sage/20 flex items-center justify-center">
             <svg className="w-16 h-16 text-sage" fill="none" stroke="currentColor" strokeWidth="1" viewBox="0 0 64 64">
               <circle cx="32" cy="20" r="12"/>
@@ -150,28 +204,41 @@ export default function Home() {
               <path d="M24 38 Q32 46 40 38" strokeLinecap="round"/>
             </svg>
           </div>
+        )}
 
-          {/* Quote */}
-          <div className="flex-1 text-center md:text-left">
-            <span className="text-sage text-7xl font-serif leading-none block mb-2">"</span>
-            <p className="text-white text-xl md:text-2xl font-medium leading-relaxed mb-4">
-              Snekart helped me feel seen, supported and so much more in control.
-            </p>
-            <p className="text-sage text-sm">– A Snekart Customer</p>
-          </div>
+        {/* Quote */}
+        <figure className="flex-1 text-center md:text-left">
+          <span className="text-sage text-7xl font-serif leading-none block mb-2" aria-hidden="true">"</span>
+          <blockquote className={`text-white font-medium leading-relaxed mb-4 ${long ? 'text-base md:text-lg' : 'text-xl md:text-2xl'}`}>
+            {t.quote}
+          </blockquote>
+          <figcaption className="text-sage text-sm">
+            – {t.customerName}{t.location ? `, ${t.location}` : ''}
+          </figcaption>
+        </figure>
 
-          {/* Nav arrows */}
+        {/* Nav arrows */}
+        {items.length > 1 && (
           <div className="flex gap-3 shrink-0">
-            <button className="w-9 h-9 rounded-full border border-sage/40 text-sage flex items-center justify-center hover:bg-sage/10 transition-colors">
+            <button
+              type="button"
+              onClick={() => go(-1)}
+              aria-label="Previous testimonial"
+              className="w-9 h-9 rounded-full border border-sage/40 text-sage flex items-center justify-center hover:bg-sage/10 transition-colors"
+            >
               ‹
             </button>
-            <button className="w-9 h-9 rounded-full border border-sage/40 text-sage flex items-center justify-center hover:bg-sage/10 transition-colors">
+            <button
+              type="button"
+              onClick={() => go(1)}
+              aria-label="Next testimonial"
+              className="w-9 h-9 rounded-full border border-sage/40 text-sage flex items-center justify-center hover:bg-sage/10 transition-colors"
+            >
               ›
             </button>
           </div>
-        </div>
-      </section>
-
-    </div>
+        )}
+      </div>
+    </section>
   )
 }
