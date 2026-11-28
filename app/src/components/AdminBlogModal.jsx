@@ -3,7 +3,6 @@ import { createBlogPost, updateBlogPost, deleteBlogPost, uploadBlogVideo, upload
 import { useProducts } from '../context/ProductsContext'
 
 const categoryOptions = ['Self-Care', 'Gifting', 'Community', 'New Arrivals', 'Soft Life', 'Main Character Energy', 'Low Energy First Aid']
-const emotionOptions = ['happy', 'loved', 'anxious', 'sad', 'calm', 'overwhelmed','festive','occasion']
 
 
 
@@ -12,7 +11,6 @@ function toFormState(post) {
     title:             post?.title ?? '',
     slug:              post?.slug ?? '',
     category:          post?.category ?? categoryOptions[0],
-    emotion:           post?.emotion ?? [],
     excerpt:           post?.excerpt ?? '',
     content:           post?.content ?? '',
     author:            post?.author ?? 'Snekart Team',
@@ -86,13 +84,6 @@ export default function AdminBlogModal({ post, onClose, onSaved, onToast }) {
     }
   }
 
-  function toggleEmotion(e) {
-    setForm(f => ({
-      ...f,
-      emotion: f.emotion.includes(e) ? f.emotion.filter(x => x !== e) : [...f.emotion, e],
-    }))
-  }
-
   function toggleRelatedProduct(id) {
     setForm(f => ({
       ...f,
@@ -115,7 +106,6 @@ export default function AdminBlogModal({ post, onClose, onSaved, onToast }) {
       title:             form.title.trim(),
       slug:              form.slug.trim(),
       category:          form.category,
-      emotion:           form.emotion,
       excerpt:           form.excerpt.trim(),
       content:           form.content.trim(),
       author:            form.author.trim(),
@@ -176,7 +166,7 @@ export default function AdminBlogModal({ post, onClose, onSaved, onToast }) {
               type="text"
               value={form.slug}
               onChange={e => setField('slug', e.target.value)}
-              placeholder="e.g. why-your-emotions-deserve-a-ritual"
+              placeholder="e.g. best-diwali-gift-hampers-lucknow"
               className="w-full bg-cream border border-taupe rounded-xl px-4 py-2.5 text-sm text-forest placeholder-gray-300 outline-none focus:border-forest transition-colors"
             />
           </div>
@@ -337,26 +327,6 @@ export default function AdminBlogModal({ post, onClose, onSaved, onToast }) {
               </label>
             </div>
           )}
-
-          <div>
-            <label className="text-xs text-gray-400 mb-2 block">Emotion tags</label>
-            <div className="flex gap-2 flex-wrap">
-              {emotionOptions.map(e => (
-                <button
-                  key={e}
-                  type="button"
-                  onClick={() => toggleEmotion(e)}
-                  className={`text-xs px-3 py-1.5 rounded-full border capitalize transition-colors ${
-                    form.emotion.includes(e)
-                      ? 'bg-forest text-white border-forest'
-                      : 'bg-cream text-gray-400 border-taupe hover:border-forest hover:text-forest'
-                  }`}
-                >
-                  {e}
-                </button>
-              ))}
-            </div>
-          </div>
 
           <div>
             <label className="text-xs text-gray-400 mb-2 block">Related kits (up to 2 — shown at the end of the post)</label>

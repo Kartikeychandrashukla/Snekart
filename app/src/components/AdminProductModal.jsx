@@ -9,7 +9,6 @@ const tierOptions = [
 
 // Each entry pairs the form field with the Category `type` value the backend expects
 const categoryFields = [
-  { field: 'emotion',  type: 'Emotion',  label: 'Emotions' },
   { field: 'festival', type: 'Festival', label: 'Festivals' },
   { field: 'occasion', type: 'Occasion', label: 'Occasions' },
 ]
@@ -25,7 +24,6 @@ function toFormState(product) {
     costPrice:   product?.costPrice ?? '',
     description: product?.description ?? '',
     items:       product?.items?.join('\n') ?? '',
-    emotion:     product?.emotion ?? [],
     festival:    product?.festival ?? [],
     occasion:    product?.occasion ?? [],
     image:       product?.image ?? '',
@@ -43,14 +41,13 @@ export default function AdminProductModal({ product, onClose, onSaved, onToast }
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [uploadingGallery, setUploadingGallery] = useState(false)
-  const [categoryOptions, setCategoryOptions] = useState({ Emotion: [], Festival: [], Occasion: [] })
+  const [categoryOptions, setCategoryOptions] = useState({ Festival: [], Occasion: [] })
 
   useEffect(() => {
     Promise.all(categoryFields.map(c => getCategories(c.type))).then(results => {
       setCategoryOptions({
-        Emotion:  results[0],
-        Festival: results[1],
-        Occasion: results[2],
+        Festival: results[0],
+        Occasion: results[1],
       })
     })
   }, [])
@@ -120,8 +117,8 @@ export default function AdminProductModal({ product, onClose, onSaved, onToast }
     e.preventDefault()
     setError('')
 
-    if (!form.name.trim() || !form.price || form.emotion.length === 0) {
-      setError('Name, price, and at least one emotion are required.')
+    if (!form.name.trim() || !form.price) {
+      setError('Name and price are required.')
       return
     }
 
@@ -129,7 +126,6 @@ export default function AdminProductModal({ product, onClose, onSaved, onToast }
       tier:        Number(form.tier),
       name:        form.name.trim(),
       slug:        form.slug.trim(),
-      emotion:     form.emotion,
       festival:    form.festival,
       occasion:    form.occasion,
       price:       Number(form.price),

@@ -310,7 +310,7 @@ export async function deleteReview(slug, reviewId) {
   return data
 }
 
-// type is one of 'Emotion' | 'Festival' | 'Occasion'
+// type is 'Festival' or 'Occasion'
 export async function getCategories(type) {
   const res = await apiFetch(`${BASE_URL}/categories?type=${type}`)
   if (!res.ok) return []

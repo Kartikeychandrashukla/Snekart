@@ -42,7 +42,7 @@ export default function Cart() {
 
           {/* Continue shopping */}
           <Link
-            to="/emotions"
+            to="/occasions"
             className="inline-flex items-center gap-2 text-forest text-sm font-medium mt-2 hover:underline"
           >
             <span>←</span> Continue Shopping
@@ -152,9 +152,6 @@ function CartItem({ item, onQtyChange, onRemove }) {
             <h3 className="text-forest font-semibold text-sm mt-1.5 leading-snug truncate">
               {item.name}
             </h3>
-            <p className="text-gray-400 text-xs mt-0.5 capitalize">
-              {item.emotion?.join(', ')}
-            </p>
           </div>
 
           {/* Remove */}
@@ -215,7 +212,7 @@ function EmptyCart() {
         <p className="text-gray-400 text-sm">Find a kit that speaks to how you feel right now.</p>
       </div>
       <Link
-        to="/emotions"
+        to="/occasions"
         className="bg-forest text-white font-medium px-7 py-3 rounded-xl hover:bg-forest/90 transition-colors"
       >
         Explore Kits

@@ -10,9 +10,8 @@ export const tierStyle = {
   3: 'bg-forest text-white',
 }
 
-// One consistent color per category TYPE rather than per value — Emotion/Festival/Occasion
+// One consistent color per category TYPE rather than per value — Festival/Occasion
 // values are now admin-defined and open-ended, so a fixed per-value map can't cover them all.
-export const emotionBadgeStyle  = 'bg-lavender/70 text-forest'
 export const festivalBadgeStyle = 'bg-marigold/60 text-forest'
 export const occasionBadgeStyle = 'bg-blush/60 text-forest'
 
@@ -89,11 +88,6 @@ export default function ProductCard({ product, onAdd, isAdmin, onEdit, priority 
           <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${tierStyle[product.tier]}`}>
             {product.tierLabel}
           </span>
-          {product.emotion.map(e => (
-            <span key={`e-${e}`} className={`text-xs px-2.5 py-0.5 rounded-full ${emotionBadgeStyle}`}>
-              {deslugify(e)}
-            </span>
-          ))}
           {product.festival?.map(f => (
             <span key={`f-${f}`} className={`text-xs px-2.5 py-0.5 rounded-full ${festivalBadgeStyle}`}>
               {deslugify(f)}

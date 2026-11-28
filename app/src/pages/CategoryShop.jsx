@@ -7,7 +7,7 @@ import Seo from '../components/Seo'
 import NotFound from './NotFound'
 import { usePreload } from '../ssr/preload'
 
-// Shared shop-by-category page for Emotion / Festival / Occasion — same structure, just
+// Shared shop-by-category page for Festival / Occasion — same structure, just
 // pointed at a different category type and product tag field.
 // /festivals is the "all" view; /festivals/:slug is a landing page for one category.
 export default function CategoryShop({ type, field, title, subtitle, seoTitle }) {
@@ -31,16 +31,16 @@ export default function CategoryShop({ type, field, title, subtitle, seoTitle })
   const basePath = `/${type.toLowerCase()}s`
   const typeLabel = `${type}s`
 
-  // Old filter URLs (/festivals?c=diwali, /emotions?e=happy) may be bookmarked or indexed — send
-  // them to the clean path. (A static host can't 301 on a query string; the page's canonical
-  // already points at the clean URL for crawlers.)
-  const legacySlug = searchParams.get('c') ?? searchParams.get('e')
+  // Old filter URLs (/festivals?c=diwali) may be bookmarked or indexed — send them to the clean
+  // path. (A static host can't 301 on a query string; the page's canonical already points at the
+  // clean URL for crawlers.)
+  const legacySlug = searchParams.get('c')
   if (legacySlug) return <Navigate to={`${basePath}/${legacySlug}`} replace />
 
   const active = slug || 'all'
   // "All X" means "every product tagged with at least one X" — not literally every product.
-  // This matters because Festival/Occasion tags are optional (unlike Emotion, which every
-  // product must have at least one of), so an untagged product shouldn't show up here.
+  // This matters because Festival/Occasion tags are optional, so an untagged product shouldn't
+  // show up here.
   const filtered = active === 'all'
     ? products.filter(p => p[field]?.length > 0)
     : products.filter(p => p[field]?.includes(active))

@@ -15,14 +15,14 @@ const preload = readPreloadFromDocument()
 // Public pages arrive pre-rendered (scripts/prerender.js) — React then "hydrates": it attaches to
 // the HTML that's already there instead of drawing the page again. That only works when this
 // HTML was rendered for this exact URL. Otherwise — app-shell.html (cart, checkout, login …),
-// 404.html (also used for products/posts newer than the last build), or an old ?c=/?e= link
+// 404.html (also used for products/posts newer than the last build), or an old ?c= link
 // that redirects — the page is rendered from scratch.
 const search = new URLSearchParams(window.location.search)
 const canHydrate =
   container.hasChildNodes() &&
   preload?.route != null &&
   preload.route === canonicalPath(window.location.pathname) &&
-  !search.has('c') && !search.has('e')
+  !search.has('c')
 
 const app = (
   <StrictMode>

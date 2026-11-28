@@ -6,7 +6,6 @@ import logo from '../assets/snekartnavbar.jpg'
 
 const navLinks = [
   { to: '/',             label: 'Home',         end: true },
-  { to: '/emotions',     label: 'Emotions',     accent: true },
   { to: '/festivals',    label: 'Festivals',    accent: true },
   { to: '/occasions',    label: 'Occasions',    accent: true },
   { to: '/about',        label: 'About Us' },

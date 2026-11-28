@@ -2,13 +2,12 @@ import { lazy } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import RootLayout from './layouts/RootLayout'
 import Home from './pages/Home'
-import Emotions from './pages/Emotions'
 import Festivals from './pages/Festivals'
 import Occasions from './pages/Occasions'
 import NotFound from './pages/NotFound'
 import Seo from './components/Seo'
 
-// Code-split: landing pages (Home, Emotions/Festivals/Occasions) stay in the main bundle so
+// Code-split: landing pages (Home, Festivals/Occasions) stay in the main bundle so
 // search visitors see them instantly; every other page's JS downloads only when it's opened.
 // RootLayout's <Suspense> shows a placeholder while a page's chunk loads.
 const ProductDetail     = lazy(() => import('./pages/ProductDetail'))
@@ -43,8 +42,6 @@ export function AppRoutes() {
       <Route path="/" element={<RootLayout />}>
         <Route index element={<Home />} />
         <Route path="shop/:slug" element={<ProductDetail />} />
-        <Route path="emotions" element={<Emotions />} />
-        <Route path="emotions/:slug" element={<Emotions />} />
         <Route path="festivals" element={<Festivals />} />
         <Route path="festivals/:slug" element={<Festivals />} />
         <Route path="occasions" element={<Occasions />} />

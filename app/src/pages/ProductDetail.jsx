@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { getProductBySlug } from '../services/api'
 import { useProducts } from '../context/ProductsContext'
-import ProductCard, { Toast, tierStyle, emotionBadgeStyle, festivalBadgeStyle, occasionBadgeStyle, deslugify, useAddToCart } from '../components/ProductCard'
+import ProductCard, { Toast, tierStyle, festivalBadgeStyle, occasionBadgeStyle, deslugify, useAddToCart } from '../components/ProductCard'
 import ReviewsSection from '../components/ReviewSection';
 import ProductImageGallery from '../components/ProductImageGallery'
 import Seo from '../components/Seo'
@@ -39,7 +39,6 @@ export default function ProductDetail() {
     return products
       .filter(p => p.id !== product.id && (
         p.tier === product.tier ||
-        p.emotion.some(e => product.emotion.includes(e)) ||
         p.festival?.some(f => product.festival?.includes(f)) ||
         p.occasion?.some(o => product.occasion?.includes(o))
       ))
@@ -72,7 +71,7 @@ export default function ProductDetail() {
       <div className="bg-cream min-h-screen flex flex-col items-center justify-center gap-4 py-20">
         <Seo title="Kit not found – Snekart" description="This kit doesn't exist, or has been taken down." noindex />
         <p className="text-gray-400">This kit doesn't exist, or has been taken down.</p>
-        <Link to="/emotions" className="text-forest text-sm font-semibold hover:underline">← Back to Shop</Link>
+        <Link to="/occasions" className="text-forest text-sm font-semibold hover:underline">← Back to Shop</Link>
       </div>
     )
   }
@@ -87,7 +86,7 @@ export default function ProductDetail() {
       />
       <div className="max-w-6xl mx-auto px-4 sm:px-8 py-10">
 
-        <Link to="/emotions" className="text-gray-400 text-sm hover:text-forest transition-colors">
+        <Link to="/occasions" className="text-gray-400 text-sm hover:text-forest transition-colors">
           ← Back to Shop
         </Link>
 
@@ -105,11 +104,6 @@ export default function ProductDetail() {
               <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${tierStyle[product.tier]}`}>
                 {product.tierLabel}
               </span>
-              {product.emotion.map(e => (
-                <Link key={`e-${e}`} to={`/emotions/${e}`} className={`text-xs px-2.5 py-0.5 rounded-full hover:underline ${emotionBadgeStyle}`}>
-                  {deslugify(e)}
-                </Link>
-              ))}
               {product.festival?.map(f => (
                 <Link key={`f-${f}`} to={`/festivals/${f}`} className={`text-xs px-2.5 py-0.5 rounded-full hover:underline ${festivalBadgeStyle}`}>
                   {deslugify(f)}

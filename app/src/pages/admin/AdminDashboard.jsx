@@ -10,7 +10,7 @@ import AdminCategoryModal from '../../components/AdminCategoryModal'
 import AdminCategoryContentModal from '../../components/AdminCategoryContentModal'
 import StatusToast from '../../components/Toast'
 
-const categoryTypes = ['Emotion', 'Festival', 'Occasion']
+const categoryTypes = ['Festival', 'Occasion']
 
 const statusColor = {
   Pending:    'bg-warm text-forest',
@@ -442,7 +442,7 @@ function AdminProductsPanel() {
 }
 
 function AdminCategoriesPanel() {
-  const [activeType, setActiveType] = useState('Emotion')
+  const [activeType, setActiveType] = useState('Festival')
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
   const [editingCategory, setEditingCategory] = useState(null)

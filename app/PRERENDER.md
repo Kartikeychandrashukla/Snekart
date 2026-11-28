@@ -18,8 +18,8 @@ canonical, Open Graph tags and full content already in it. React then takes over
 Step 3 fetches categories, products and blog posts from `VITE_API_HOST`, then writes:
 
 - `dist/index.html`, `dist/about.html` + `dist/about/index.html`, … for each public page:
-  `/`, `/about`, `/blog`, `/emotions`, `/festivals`, `/occasions`, every
-  `/emotions|festivals|occasions/<slug>`, every `/shop/<slug>` and every `/blog/<slug>`
+  `/`, `/about`, `/blog`, `/festivals`, `/occasions`, every
+  `/festivals|occasions/<slug>`, every `/shop/<slug>` and every `/blog/<slug>`
 - `dist/404.html`: "Page not found" (`noindex`). Render serves it **with HTTP 404** for any URL
   that has no file and no rule.
 - `dist/app-shell.html`: the empty app with `noindex`, for `/cart`, `/checkout`, `/login`,
@@ -38,7 +38,7 @@ The page-title and description rules live in one place, [src/components/Seo.jsx]
 
 - **Product:** title `<Name> – Gift Hamper Delivery in Lucknow | Snekart`. The description is a
   140–155 character summary (opening sentences + what's inside + delivery).
-- **Occasion / Festival / Emotion:** the admin's "SEO title" and "description" (Admin →
+- **Occasion / Festival:** the admin's "SEO title" and "description" (Admin →
   Categories → Page content) if set. Otherwise `<Name> Gift Hampers in Lucknow – Snekart`.
 - **Blog post:** title `<Post title> – Snekart Blog`. The description is the post's excerpt.
 - **Homepage:** title `Snekart – Gift Hampers & Personalised Gifts in Lucknow`.
@@ -91,20 +91,25 @@ The final set, in this order:
 | # | Source | Destination | Action |
 |---|---|---|---|
 | 1 | `/how-it-works` | `/about` | Redirect (301) |
-| 2 | `/cart` | `/app-shell.html` | Rewrite |
-| 3 | `/checkout` | `/app-shell.html` | Rewrite |
-| 4 | `/login` | `/app-shell.html` | Rewrite |
-| 5 | `/register` | `/app-shell.html` | Rewrite |
-| 6 | `/my-orders` | `/app-shell.html` | Rewrite |
-| 7 | `/order-confirmation/*` | `/app-shell.html` | Rewrite |
-| 8 | `/admin` | `/app-shell.html` | Rewrite |
-| 9 | `/admin/*` | `/app-shell.html` | Rewrite |
+| 2 | `/emotions` | `/occasions` | Redirect (301) |
+| 3 | `/emotions/*` | `/occasions` | Redirect (301) |
+| 4 | `/cart` | `/app-shell.html` | Rewrite |
+| 5 | `/checkout` | `/app-shell.html` | Rewrite |
+| 6 | `/login` | `/app-shell.html` | Rewrite |
+| 7 | `/register` | `/app-shell.html` | Rewrite |
+| 8 | `/my-orders` | `/app-shell.html` | Rewrite |
+| 9 | `/order-confirmation/*` | `/app-shell.html` | Rewrite |
+| 10 | `/admin` | `/app-shell.html` | Rewrite |
+| 11 | `/admin/*` | `/app-shell.html` | Rewrite |
+
+Rules 2–3: emotions were removed from the site (Nov 2026). The old `/emotions` pages were indexed
+by Google, so they 301 to `/occasions`.
 
 There must be **no** `/*` catch-all rule. A catch-all is what made every wrong URL return 200.
 
 **What can't be done on a Render Static Site:**
-- **`?e=` links** (`/emotions?e=happy`): rules can't match query strings. The page redirects in
-  the browser to `/emotions/happy`, and its canonical already points at the clean URL.
+- **`?c=` links** (`/festivals?c=diwali`): rules can't match query strings. The page redirects in
+  the browser to `/festivals/diwali`, and its canonical already points at the clean URL.
 - **Trailing slashes** (`/about/`): these return the same page with a canonical of `/about`.
   Render has no rule for "remove the trailing slash", so they can't be 301'd.
 - **www and http:** Render already 301s `www.snekart.in` and `http://` to `https://snekart.in`.

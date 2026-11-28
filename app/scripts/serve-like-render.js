@@ -25,6 +25,9 @@ const shell = source => ({ source, destination: '/app-shell.html', action: 'rewr
 // Pre-rendered pages need no rules: they're found as <path>.html (step 3).
 export const RULES = [
   { source: '/how-it-works', destination: '/about', action: 'redirect' },
+  // Emotions were removed from the site; their old (indexed) pages go to occasions.
+  { source: '/emotions', destination: '/occasions', action: 'redirect' },
+  { source: '/emotions/*', destination: '/occasions', action: 'redirect' },
   // Client-only pages: the noindex app shell
   shell('/cart'),
   shell('/checkout'),

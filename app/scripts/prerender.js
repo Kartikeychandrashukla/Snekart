@@ -84,7 +84,7 @@ async function mapLimit(items, limit, fn) {
 // The first request also wakes a sleeping API; the retries above give it time.
 console.log(`prerender: fetching data from ${API_HOST}`)
 const categories = {}
-for (const type of ['Emotion', 'Festival', 'Occasion']) {
+for (const type of ['Festival', 'Occasion']) {
   categories[type] = await getJson(`/api/categories?type=${type}`)
 }
 const products = await getJson('/api/products')
@@ -92,7 +92,7 @@ const posts = await getJson('/api/blogposts')
 
 if (!ALLOW_EMPTY) {
   if (products.length === 0) fail('the API returned no products. Set PRERENDER_ALLOW_EMPTY=1 if that is intended.')
-  if (categories.Emotion.length === 0) fail('the API returned no Emotion categories. Set PRERENDER_ALLOW_EMPTY=1 if that is intended.')
+  if (categories.Festival.length === 0 && categories.Occasion.length === 0) fail('the API returned no Festival or Occasion categories. Set PRERENDER_ALLOW_EMPTY=1 if that is intended.')
 }
 
 // The detail endpoints are what the pages themselves load, so render with exactly that.
@@ -102,7 +102,7 @@ const postDetails = (await mapLimit(posts, 4, p => getJson(`/api/blogposts/${enc
 // ── 2. Routes ───────────────────────────────────────────────────────────────────────────────
 const shared = { products, posts, categories }
 const routes = [
-  ...['/', '/about', '/blog', '/emotions', '/festivals', '/occasions'].map(route => ({ route })),
+  ...['/', '/about', '/blog', '/festivals', '/occasions'].map(route => ({ route })),
   ...Object.entries(categories).flatMap(([type, list]) =>
     list.map(c => ({ route: `/${type.toLowerCase()}s/${c.slug}` }))),
   ...productDetails.map(product => ({ route: `/shop/${product.slug}`, product })),

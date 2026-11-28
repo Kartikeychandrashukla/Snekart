@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import Seo from '../components/Seo'
 
 // Shown for any URL that isn't a page (App.jsx catch-all route) and for unknown
-// /festivals|occasions|emotions/:slug pages. The build also renders it as dist/404.html, which
+// /festivals|occasions/:slug pages. The build also renders it as dist/404.html, which
 // the host serves with a real 404 status for any URL that has no page.
 export default function NotFound() {
   return (
