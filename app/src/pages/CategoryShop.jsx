@@ -10,6 +10,9 @@ import { usePreload } from '../ssr/preload'
 // Shared shop-by-category page for Festival / Occasion — same structure, just
 // pointed at a different category type and product tag field.
 // /festivals is the "all" view; /festivals/:slug is a landing page for one category.
+// Occasions bought in bulk: their pages offer a quote request (the /corporate enquiry form).
+const BULK_OCCASIONS = ['corporate', 'client-gifting']
+
 export default function CategoryShop({ type, field, title, subtitle, seoTitle }) {
   const { slug }       = useParams()
   const [searchParams] = useSearchParams()
@@ -91,8 +94,23 @@ export default function CategoryShop({ type, field, title, subtitle, seoTitle })
               <span className="text-forest">{typeLabel}</span>
             )}
           </nav>
-          <h1 className="text-3xl font-bold text-forest mb-1">{heading}</h1>
-          <p className="text-gray-400 text-sm">{intro}</p>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
+            <div>
+              <h1 className="text-3xl font-bold text-forest mb-1">{heading}</h1>
+              <p className="text-gray-400 text-sm">{intro}</p>
+            </div>
+            {type === 'Occasion' && BULK_OCCASIONS.includes(active) && (
+              <div className="shrink-0 md:text-right">
+                <Link
+                  to="/corporate#enquiry"
+                  className="inline-block bg-forest text-white text-sm font-semibold px-6 py-3 rounded-xl hover:bg-forest/90 transition-colors"
+                >
+                  Request a Bulk Quote
+                </Link>
+                <p className="text-gray-400 text-xs mt-1.5">Found hampers you like? Tell us the quantity.</p>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

@@ -61,20 +61,12 @@ export default function Home() {
             <p className="text-black text-lg leading-relaxed mb-8 max-w-md">
               Curated hampers for festivals, weddings, birthdays and corporate gifting — delivered across Lucknow.
             </p>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                to="/occasions"
-                className="inline-block bg-forest text-white text-sm font-medium px-7 py-3 rounded-lg hover:bg-forest/90 transition-colors"
-              >
-                Explore Hampers
-              </Link>
-              <Link
-                to="/corporate"
-                className="inline-block bg-white/90 border border-forest text-forest text-sm font-medium px-7 py-3 rounded-lg hover:bg-white transition-colors"
-              >
-                Corporate &amp; Bulk Orders
-              </Link>
-            </div>
+            <Link
+              to="/occasions"
+              className="inline-block bg-forest text-white text-sm font-medium px-7 py-3 rounded-lg hover:bg-forest/90 transition-colors"
+            >
+              Explore Hampers
+            </Link>
           </div>
         </div>
       </section>
@@ -119,6 +111,25 @@ export default function Home() {
             ))}
           </div>
           )}
+        </div>
+      </section>
+
+      {/* ── CORPORATE & BULK ORDERS ──────────────────────────────────────── */}
+      <section className="bg-white py-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="max-w-xl">
+            <h2 className="text-2xl font-bold text-forest mb-2">Gifting for your team or clients?</h2>
+            <p className="text-gray-500 text-sm leading-relaxed">
+              Corporate and bulk hampers in any quantity, with your branding and a personal note.
+              Pick from our catalogue and get a custom quote within one working day.
+            </p>
+          </div>
+          <Link
+            to="/corporate"
+            className="shrink-0 inline-block bg-forest text-white text-sm font-medium px-7 py-3 rounded-lg hover:bg-forest/90 transition-colors text-center"
+          >
+            Corporate &amp; Bulk Orders
+          </Link>
         </div>
       </section>
 

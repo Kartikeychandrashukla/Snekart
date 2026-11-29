@@ -31,9 +31,9 @@ const benefits = [
 ]
 
 const steps = [
-  { n: '1', title: 'Tell us what you need', desc: 'Fill in the form below. It takes about a minute.' },
-  { n: '2', title: 'Get a custom quote', desc: 'We reply within one working day with hamper options and pricing.' },
-  { n: '3', title: 'We pack and deliver', desc: 'Every hamper is checked, packed by hand and delivered on time.' },
+  { n: '1', title: 'Choose your hampers', desc: 'Browse our corporate catalogue and note the hampers you like.' },
+  { n: '2', title: 'Send an enquiry', desc: 'Tell us the hampers, quantity and date. It takes about a minute.' },
+  { n: '3', title: 'Get a quote, we deliver', desc: 'We reply within one working day, then pack by hand and deliver on time.' },
 ]
 
 const EMPTY = {
@@ -66,7 +66,9 @@ function todayIso() {
 
 export default function Corporate() {
   const preload = usePreload()
+  // The Corporate Gifting catalogue (Admin → Categories → Occasion "corporate"); all occasions if it's gone.
   const hasCorporate = preload.categories?.Occasion?.some(c => c.slug === 'corporate')
+  const catalogueUrl = hasCorporate ? '/occasions/corporate' : '/occasions'
 
   const [form, setForm] = useState(EMPTY)
   const [errors, setErrors] = useState({})
@@ -121,12 +123,20 @@ export default function Corporate() {
             Thoughtfully curated hampers in any quantity, packed by hand and delivered across Lucknow.
             Tell us what you need and we&apos;ll send you a custom quote.
           </p>
-          <a
-            href="#enquiry"
-            className="inline-block bg-white text-forest font-semibold px-8 py-3.5 rounded-xl hover:bg-cream transition-colors"
-          >
-            Get a Quote
-          </a>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Link
+              to={catalogueUrl}
+              className="bg-white text-forest font-semibold px-8 py-3.5 rounded-xl hover:bg-cream transition-colors"
+            >
+              Browse Corporate Hampers
+            </Link>
+            <a
+              href="#enquiry"
+              className="border border-sage text-sage font-semibold px-8 py-3.5 rounded-xl hover:bg-white/10 transition-colors"
+            >
+              Get a Quote
+            </a>
+          </div>
         </div>
       </div>
 
@@ -158,6 +168,14 @@ export default function Corporate() {
               </div>
             ))}
           </div>
+          <div className="text-center mt-10">
+            <Link
+              to={catalogueUrl}
+              className="inline-block bg-forest text-white text-sm font-semibold px-7 py-3 rounded-xl hover:bg-forest/90 transition-colors"
+            >
+              Browse Corporate Hampers
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -165,7 +183,9 @@ export default function Corporate() {
       <div id="enquiry" className="max-w-3xl mx-auto px-4 sm:px-8 py-16 scroll-mt-20">
         <h2 className="text-2xl font-bold text-forest mb-2 text-center">Request a quote</h2>
         <p className="text-gray-500 text-sm text-center mb-8">
-          Prefer email? Write to{' '}
+          Haven&apos;t picked your hampers yet?{' '}
+          <Link to={catalogueUrl} className="text-forest font-semibold hover:underline">Browse the catalogue</Link>
+          {' '}first. Prefer email? Write to{' '}
           <a href="mailto:team@snekart.in" className="text-forest font-semibold hover:underline">team@snekart.in</a>
         </p>
 
@@ -215,7 +235,7 @@ export default function Corporate() {
                   maxLength={2000}
                   value={form.message}
                   onChange={handleChange}
-                  placeholder="Anything we should know: branding, delivery to several addresses, items to include…"
+                  placeholder="Which hampers you liked, branding, delivery to several addresses…"
                   className={`${inputClass} border-taupe resize-y`}
                 />
               </div>
