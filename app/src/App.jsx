@@ -12,6 +12,7 @@ import Seo from './components/Seo'
 // RootLayout's <Suspense> shows a placeholder while a page's chunk loads.
 const ProductDetail     = lazy(() => import('./pages/ProductDetail'))
 const AboutUs           = lazy(() => import('./pages/AboutUs'))
+const Corporate         = lazy(() => import('./pages/Corporate'))
 const Blog              = lazy(() => import('./pages/Blog'))
 const BlogPostDetail    = lazy(() => import('./pages/BlogPostDetail'))
 const Cart              = lazy(() => import('./pages/Cart'))
@@ -47,6 +48,7 @@ export function AppRoutes() {
         <Route path="occasions" element={<Occasions />} />
         <Route path="occasions/:slug" element={<Occasions />} />
         <Route path="about" element={<AboutUs />} />
+        <Route path="corporate" element={<Corporate />} />
         <Route path="blog" element={<Blog />} />
         <Route path="blog/:slug" element={<BlogPostDetail />} />
         <Route path="cart" element={<Private title="Your Cart – Snekart"><Cart /></Private>} />

@@ -432,3 +432,44 @@ export async function deleteTier(id) {
   if (!res.ok) throw new Error(data.message || 'Failed to delete tier')
   return data
 }
+
+// ── Corporate / bulk enquiries ───────────────────────────────────────────────
+// enquiry: { name, company, phone, email, quantity, budget, occasion, deliveryDate, message, website }
+// Plain fetch: a public form must never trigger the logged-out redirect.
+export async function submitEnquiry(enquiry) {
+  const res = await fetch(`${BASE_URL}/enquiries`, {
+    method:      'POST',
+    credentials: 'include',
+    headers:     { 'Content-Type': 'application/json' },
+    body:        JSON.stringify(enquiry),
+  })
+  if (res.status === 429) throw new Error('You have sent several enquiries already. Please wait a few minutes, or email us at team@snekart.in.')
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.message || 'Sorry, we couldn\'t send your enquiry. Please try again.')
+  return data
+}
+
+export async function getEnquiries() {
+  const res = await apiFetch(`${BASE_URL}/enquiries`)
+  if (!res.ok) throw new Error('Failed to load enquiries')
+  return res.json()
+}
+
+// Admin follow-up: { status, notes }
+export async function updateEnquiry(id, { status, notes }) {
+  const res = await apiFetch(`${BASE_URL}/enquiries/${id}`, {
+    method:  'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ status, notes }),
+  })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.message || 'Failed to update enquiry')
+  return data
+}
+
+export async function deleteEnquiry(id) {
+  const res = await apiFetch(`${BASE_URL}/enquiries/${id}`, { method: 'DELETE' })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.message || 'Failed to delete enquiry')
+  return data
+}

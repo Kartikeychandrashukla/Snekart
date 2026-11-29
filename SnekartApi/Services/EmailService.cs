@@ -75,19 +75,44 @@ namespace SnekartApi.Services
 }
 
 
-        private async Task TrySendAsync(string apiKey, string from, string to, string subject, string html, string orderId)
+        public async Task SendEnquiryNotificationAsync(Enquiry enquiry)
+        {
+            var apiKey = _config["ResendApiKey"];
+            var fromEmail = _config["ResendFromEmail"];
+            var adminEmail = _config["AdminNotificationEmail"];
+
+            if (string.IsNullOrWhiteSpace(apiKey) || string.IsNullOrWhiteSpace(fromEmail) || string.IsNullOrWhiteSpace(adminEmail))
+            {
+                _logger.LogWarning("Resend or AdminNotificationEmail is not configured — skipping alert for enquiry {EnquiryId}", enquiry.Id);
+                return;
+            }
+
+            var who = string.IsNullOrWhiteSpace(enquiry.Company) ? enquiry.Name : $"{enquiry.Name} ({enquiry.Company})";
+            // Pressing "Reply" in the admin's inbox answers the customer directly.
+            await TrySendAsync(
+                apiKey, fromEmail, adminEmail,
+                $"New corporate enquiry: {enquiry.Quantity} hampers — {who}",
+                BuildEnquiryHtml(enquiry),
+                $"enquiry {enquiry.Id}",
+                replyTo: enquiry.Email);
+        }
+
+        private async Task TrySendAsync(string apiKey, string from, string to, string subject, string html, string orderId, string? replyTo = null)
         {
             try
             {
+                var payload = new Dictionary<string, object>
+                {
+                    ["from"]    = from,
+                    ["to"]      = new[] { to },
+                    ["subject"] = subject,
+                    ["html"]    = html,
+                };
+                if (!string.IsNullOrWhiteSpace(replyTo)) payload["reply_to"] = replyTo;
+
                 using var request = new HttpRequestMessage(HttpMethod.Post, "emails")
                 {
-                    Content = JsonContent.Create(new
-                    {
-                        from,
-                        to = new[] { to },
-                        subject,
-                        html,
-                    }),
+                    Content = JsonContent.Create(payload),
                 };
                 request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", apiKey);
 
@@ -149,6 +174,29 @@ namespace SnekartApi.Services
             var state = WebUtility.HtmlEncode(order.State);
             var pincode = WebUtility.HtmlEncode(order.Pincode);
             return $"{line}, {city}, {state} {pincode}";
+        }
+
+        private static string BuildEnquiryHtml(Enquiry e)
+        {
+            static string Enc(string? s) => string.IsNullOrWhiteSpace(s) ? "—" : WebUtility.HtmlEncode(s);
+            var message = string.IsNullOrWhiteSpace(e.Message)
+                ? "—"
+                : WebUtility.HtmlEncode(e.Message).Replace("\n", "<br/>");
+            var delivery = e.DeliveryDate?.ToString("d MMM yyyy") ?? "—";
+            return $@"
+                <h2>New corporate / bulk enquiry</h2>
+                <table cellpadding=""6"">
+                    <tr><td><strong>Name</strong></td><td>{Enc(e.Name)}</td></tr>
+                    <tr><td><strong>Company</strong></td><td>{Enc(e.Company)}</td></tr>
+                    <tr><td><strong>Phone</strong></td><td>{Enc(e.Phone)}</td></tr>
+                    <tr><td><strong>Email</strong></td><td>{Enc(e.Email)}</td></tr>
+                    <tr><td><strong>Hampers</strong></td><td>{e.Quantity}</td></tr>
+                    <tr><td><strong>Budget per hamper</strong></td><td>{Enc(e.Budget)}</td></tr>
+                    <tr><td><strong>Occasion</strong></td><td>{Enc(e.Occasion)}</td></tr>
+                    <tr><td><strong>Delivery date</strong></td><td>{delivery}</td></tr>
+                </table>
+                <p><strong>Message</strong><br/>{message}</p>
+                <p>Follow it up in Admin → Enquiries.</p>";
         }
 
         private static string BuildNewPostHtml(BlogPost post, string postUrl, string apiHost, Guid unsubscribeToken)

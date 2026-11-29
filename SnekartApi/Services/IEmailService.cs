@@ -8,5 +8,8 @@ namespace SnekartApi.Services
 
         Task SendNewPostNotificationAsync(BlogPost post, List<NewsletterSubscriber> subscribers);
 
+        // Tells the admin (AdminNotificationEmail) about a new corporate / bulk enquiry.
+        Task SendEnquiryNotificationAsync(Enquiry enquiry);
+
     }
 }

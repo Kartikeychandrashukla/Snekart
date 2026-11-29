@@ -112,7 +112,7 @@ const postDetails = (await mapLimit(posts, 4, p => getJson(`/api/blogposts/${enc
 // ── 2. Routes ───────────────────────────────────────────────────────────────────────────────
 const shared = { products, posts, categories, tiers }
 const routes = [
-  ...['/', '/about', '/blog', '/festivals', '/occasions'].map(route => ({ route })),
+  ...['/', '/about', '/corporate', '/blog', '/festivals', '/occasions'].map(route => ({ route })),
   ...Object.entries(categories).flatMap(([type, list]) =>
     list.map(c => ({ route: `/${type.toLowerCase()}s/${c.slug}` }))),
   ...productDetails.map(product => ({ route: `/shop/${product.slug}`, product })),

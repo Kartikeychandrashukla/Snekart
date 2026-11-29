@@ -70,7 +70,9 @@ export default function Footer() {
           <ul className="space-y-2 text-sage text-sm">
             <li>Handpicked Quality</li>
             <li>Delivered Across Lucknow</li>
-            <li>Corporate & Bulk Orders</li>
+            <li>
+              <Link to="/corporate" className="hover:text-white transition-colors">Corporate & Bulk Orders</Link>
+            </li>
             <li>Personalised Gifting</li>
           </ul>
         </div>

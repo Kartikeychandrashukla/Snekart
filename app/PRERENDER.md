@@ -18,7 +18,7 @@ canonical, Open Graph tags and full content already in it. React then takes over
 Step 3 fetches categories, products and blog posts from `VITE_API_HOST`, then writes:
 
 - `dist/index.html`, `dist/about.html` + `dist/about/index.html`, … for each public page:
-  `/`, `/about`, `/blog`, `/festivals`, `/occasions`, every
+  `/`, `/about`, `/corporate`, `/blog`, `/festivals`, `/occasions`, every
   `/festivals|occasions/<slug>`, every `/shop/<slug>` and every `/blog/<slug>`
 - `dist/404.html`: "Page not found" (`noindex`). Render serves it **with HTTP 404** for any URL
   that has no file and no rule.

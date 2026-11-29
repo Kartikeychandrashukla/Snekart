@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { getOrders, getCategories, deleteProduct, optimizeExistingImages, getTestimonials } from '../../services/api'
+import { getOrders, getCategories, deleteProduct, optimizeExistingImages, getTestimonials, getEnquiries, updateEnquiry, deleteEnquiry } from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
 import { useBlog } from '../../context/BlogContext'
 import { useProducts } from '../../context/ProductsContext'
@@ -80,9 +80,10 @@ export default function AdminDashboard() {
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8">
 
         {/* Tabs */}
-        <div className="flex gap-2 mb-8">
+        <div className="flex flex-wrap gap-2 mb-8">
           {[
             { key: 'orders',     label: 'Orders' },
+            { key: 'enquiries',  label: 'Enquiries' },
             { key: 'products',   label: 'Products' },
             { key: 'categories', label: 'Categories' },
             { key: 'tiers',      label: 'Tiers' },
@@ -103,7 +104,9 @@ export default function AdminDashboard() {
           ))}
         </div>
 
-        {tab === 'blog' ? (
+        {tab === 'enquiries' ? (
+          <AdminEnquiriesPanel />
+        ) : tab === 'blog' ? (
           <AdminBlogPanel />
         ) : tab === 'testimonials' ? (
           <AdminTestimonialsPanel />
@@ -783,6 +786,247 @@ function AdminTiersPanel() {
           onClose={() => setToast(null)}
         />
       )}
+    </div>
+  )
+}
+
+// ── Enquiries (corporate / bulk leads from /corporate) ─────────────────────────
+const ENQUIRY_STATUSES = ['New', 'Contacted', 'Quote sent', 'Won', 'Lost']
+
+const enquiryStatusColor = {
+  'New':        'bg-warm text-forest',
+  'Contacted':  'bg-dusty text-forest',
+  'Quote sent': 'bg-lavender text-forest',
+  'Won':        'bg-sage text-forest',
+  'Lost':       'bg-taupe text-gray-500',
+}
+
+// WhatsApp links need the number with its country code and digits only; a 10-digit number is Indian.
+function whatsappNumber(phone) {
+  const digits = phone.replace(/\D/g, '')
+  return digits.length === 10 ? `91${digits}` : digits
+}
+
+function formatDate(value, withTime) {
+  if (!value) return '—'
+  // Delivery dates come as "2026-12-10T00:00:00" (a calendar day, no time zone); read them as local.
+  const d = withTime ? new Date(value) : new Date(`${value.slice(0, 10)}T00:00:00`)
+  return d.toLocaleDateString('en-IN', withTime
+    ? { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }
+    : { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+function AdminEnquiriesPanel() {
+  const [enquiries, setEnquiries] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [filter, setFilter] = useState('Open')
+  const [toast, setToast] = useState(null)
+
+  useEffect(() => {
+    getEnquiries()
+      .then(setEnquiries)
+      .catch(err => setLoadError(err.message))
+      .finally(() => setLoading(false))
+  }, [])
+
+  function handleSaved(id, changes) {
+    setEnquiries(list => list.map(e => (e.id === id ? { ...e, ...changes } : e)))
+  }
+
+  function handleDeleted(id) {
+    setEnquiries(list => list.filter(e => e.id !== id))
+  }
+
+  const counts = Object.fromEntries(ENQUIRY_STATUSES.map(st => [st, enquiries.filter(e => e.status === st).length]))
+  const openCount = enquiries.filter(e => e.status !== 'Won' && e.status !== 'Lost').length
+  const shown = filter === 'All' ? enquiries
+    : filter === 'Open' ? enquiries.filter(e => e.status !== 'Won' && e.status !== 'Lost')
+    : enquiries.filter(e => e.status === filter)
+
+  const filters = [
+    { key: 'Open', label: `Open (${openCount})` },
+    ...ENQUIRY_STATUSES.map(st => ({ key: st, label: `${st} (${counts[st]})` })),
+    { key: 'All', label: `All (${enquiries.length})` },
+  ]
+
+  return (
+    <div>
+      <p className="text-gray-400 text-sm mb-4">
+        Corporate and bulk enquiries from the <Link to="/corporate" className="text-forest hover:underline">/corporate</Link> page, newest first.
+        Open = not yet won or lost.
+      </p>
+
+      <div className="flex flex-wrap gap-2 mb-6">
+        {filters.map(f => (
+          <button
+            key={f.key}
+            onClick={() => setFilter(f.key)}
+            className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
+              filter === f.key
+                ? 'bg-forest text-white border-forest'
+                : 'bg-white text-gray-500 border-taupe hover:border-forest hover:text-forest'
+            }`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      {loading ? (
+        <p className="text-gray-400 text-sm text-center py-20">Loading enquiries...</p>
+      ) : loadError ? (
+        <p className="text-red-500 text-sm text-center py-20">{loadError}</p>
+      ) : shown.length === 0 ? (
+        <div className="text-center py-20 text-gray-400">
+          <p className="text-lg mb-1">{enquiries.length === 0 ? 'No enquiries yet' : 'Nothing here'}</p>
+          <p className="text-sm">
+            {enquiries.length === 0
+              ? 'Enquiries sent from the Corporate page will appear here'
+              : 'No enquiries have this status'}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {shown.map(e => (
+            <EnquiryCard
+              key={e.id}
+              enquiry={e}
+              onSaved={handleSaved}
+              onDeleted={handleDeleted}
+              onToast={(message, type) => setToast({ message, type })}
+            />
+          ))}
+        </div>
+      )}
+
+      {toast && (
+        <StatusToast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
+    </div>
+  )
+}
+
+function EnquiryCard({ enquiry: e, onSaved, onDeleted, onToast }) {
+  const [status, setStatus] = useState(e.status)
+  const [notes, setNotes] = useState(e.notes ?? '')
+  const [saving, setSaving] = useState(false)
+  const changed = status !== e.status || notes !== (e.notes ?? '')
+
+  async function save() {
+    setSaving(true)
+    try {
+      await updateEnquiry(e.id, { status, notes })
+      onSaved(e.id, { status, notes })
+      onToast('Enquiry updated', 'success')
+    } catch (err) {
+      onToast(err.message, 'error')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function remove() {
+    if (!window.confirm(`Delete the enquiry from ${e.name}? This can't be undone.`)) return
+    try {
+      await deleteEnquiry(e.id)
+      onDeleted(e.id)
+      onToast('Enquiry deleted', 'success')
+    } catch (err) {
+      onToast(err.message, 'error')
+    }
+  }
+
+  const details = [
+    ['Hampers', e.quantity],
+    ['Budget / hamper', e.budget || '—'],
+    ['Occasion', e.occasion || '—'],
+    ['Delivery date', formatDate(e.deliveryDate, false)],
+  ]
+
+  return (
+    <div className="bg-white rounded-2xl border border-taupe p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+        <div>
+          <p className="text-forest font-bold">
+            {e.name}{e.company && <span className="text-gray-500 font-normal"> · {e.company}</span>}
+          </p>
+          <p className="text-gray-400 text-xs mt-0.5">Received {formatDate(e.createdAt, true)}</p>
+        </div>
+        <span className={`text-xs font-semibold px-3 py-1 rounded-full ${enquiryStatusColor[e.status] ?? 'bg-taupe text-forest'}`}>
+          {e.status}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+        {details.map(([label, value]) => (
+          <div key={label} className="bg-cream rounded-xl px-3 py-2">
+            <p className="text-gray-400 text-[11px] uppercase tracking-wider">{label}</p>
+            <p className="text-forest text-sm font-semibold">{value}</p>
+          </div>
+        ))}
+      </div>
+
+      {e.message && (
+        <p className="text-gray-600 text-sm whitespace-pre-line bg-cream/60 rounded-xl px-4 py-3 mb-4">{e.message}</p>
+      )}
+
+      <div className="flex flex-wrap gap-2 mb-5">
+        <a href={`tel:${e.phone}`} className="text-xs font-semibold border border-taupe text-forest px-3 py-1.5 rounded-lg hover:border-forest">
+          Call {e.phone}
+        </a>
+        <a
+          href={`https://wa.me/${whatsappNumber(e.phone)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="text-xs font-semibold border border-taupe text-forest px-3 py-1.5 rounded-lg hover:border-forest"
+        >
+          WhatsApp
+        </a>
+        <a href={`mailto:${e.email}`} className="text-xs font-semibold border border-taupe text-forest px-3 py-1.5 rounded-lg hover:border-forest">
+          Email {e.email}
+        </a>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-[180px_1fr] gap-3 items-start">
+        <div>
+          <label htmlFor={`enq-status-${e.id}`} className="block text-forest text-xs font-semibold mb-1.5">Status</label>
+          <select
+            id={`enq-status-${e.id}`}
+            value={status}
+            onChange={ev => setStatus(ev.target.value)}
+            className="w-full bg-cream border border-taupe rounded-xl px-3 py-2 text-sm text-forest outline-none focus:border-forest"
+          >
+            {ENQUIRY_STATUSES.map(st => <option key={st} value={st}>{st}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor={`enq-notes-${e.id}`} className="block text-forest text-xs font-semibold mb-1.5">Notes (only admins see these)</label>
+          <textarea
+            id={`enq-notes-${e.id}`}
+            rows={2}
+            value={notes}
+            onChange={ev => setNotes(ev.target.value)}
+            placeholder="e.g. Called 2 Dec, sending quote for 3 options by Friday"
+            className="w-full bg-cream border border-taupe rounded-xl px-3 py-2 text-sm text-forest placeholder-gray-300 outline-none focus:border-forest resize-y"
+          />
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between mt-4">
+        <button onClick={remove} className="text-red-400 text-xs font-semibold hover:underline">Delete</button>
+        <button
+          onClick={save}
+          disabled={!changed || saving}
+          className="bg-forest text-white text-sm font-medium px-5 py-2 rounded-xl hover:bg-forest/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          {saving ? 'Saving…' : 'Save'}
+        </button>
+      </div>
     </div>
   )
 }

@@ -41,6 +41,8 @@ builder.Services.AddScoped<ITestimonialRepository, TestimonialRepository>();
 builder.Services.AddScoped<ITestimonialService, TestimonialService>();
 builder.Services.AddScoped<ITierRepository, TierRepository>();
 builder.Services.AddScoped<ITierService, TierService>();
+builder.Services.AddScoped<IEnquiryRepository, EnquiryRepository>();
+builder.Services.AddScoped<IEnquiryService, EnquiryService>();
 // Holds resized image thumbnails (see UploadsController.GetImage). Sizes are in bytes, so this
 // caps thumbnails at ~50 MB — well within the host's memory.
 builder.Services.AddMemoryCache(o => o.SizeLimit = 50 * 1024 * 1024);
@@ -81,6 +83,25 @@ builder.Services.AddRateLimiter(options =>
             Window      = TimeSpan.FromMinutes(1),
             QueueLimit  = 0,
         }));
+
+    // Stops a bot flooding Admin → Enquiries (and the admin's inbox) from the public /corporate form.
+    // Render sits in front of the API, so the visitor's own IP is the last X-Forwarded-For entry
+    // (the one Render adds); RemoteIpAddress would be Render's proxy, shared by every visitor.
+    options.AddPolicy("enquiry", httpContext =>
+    {
+        var forwarded = httpContext.Request.Headers["X-Forwarded-For"].ToString();
+        var clientIp = forwarded.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).LastOrDefault()
+                       ?? httpContext.Connection.RemoteIpAddress?.ToString()
+                       ?? "unknown";
+        return RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: clientIp,
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window      = TimeSpan.FromMinutes(10),
+                QueueLimit  = 0,
+            });
+    });
 });
 
 builder.Services.AddControllers()

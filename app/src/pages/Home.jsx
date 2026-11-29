@@ -27,8 +27,6 @@ export default function Home() {
   // Products with a badge (set in Admin) are featured; until any have one, show the first few.
   const badged = products.filter(p => p.badge)
   const featuredKits = (badged.length > 0 ? badged : products).slice(0, 4)
-  // Link the Corporate card to its own page only while that occasion exists.
-  const hasCorporate = preload.categories?.Occasion?.some(c => c.slug === 'corporate')
 
   // Testimonials are written in Admin → Testimonials. The pre-rendered page starts with the
   // build-time list, then refreshes it quietly (same pattern as products).
@@ -86,7 +84,7 @@ export default function Home() {
             {[
               { to: '/festivals', title: 'Shop by Festival', desc: 'Hampers for Diwali, Christmas, New Year and more.' },
               { to: '/occasions', title: 'Shop by Occasion', desc: 'Weddings, engagements, birthdays and every milestone.' },
-              { to: hasCorporate ? '/occasions/corporate' : '/occasions', title: 'Corporate Gifting', desc: 'Hampers for employees, clients and partners.' },
+              { to: '/corporate', title: 'Corporate Gifting', desc: 'Hampers for employees, clients and partners.' },
             ].map(card => (
               <Link
                 key={card.to}

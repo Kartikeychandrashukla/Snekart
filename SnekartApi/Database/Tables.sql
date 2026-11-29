@@ -236,3 +236,24 @@ INSERT INTO tiers (id, name, pricemin, pricemax, color, sortorder) VALUES
     (3, 'Premium Kit', 1999, 5000, 'forest', 3)
 ON CONFLICT (id) DO NOTHING;
 SELECT setval(pg_get_serial_sequence('tiers', 'id'), GREATEST((SELECT MAX(id) FROM tiers), 1));
+
+-- -----------------------------------------------------------------------------
+-- enquiries  (corporate / bulk enquiries from the /corporate page; managed in Admin → Enquiries)
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS enquiries (
+    id            INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name          VARCHAR(100)  NOT NULL,
+    company       VARCHAR(150)  NULL,                  -- optional: individuals ordering for a wedding have none
+    phone         VARCHAR(20)   NOT NULL,
+    email         VARCHAR(200)  NOT NULL,
+    quantity      INT           NOT NULL,              -- number of hampers
+    budget        VARCHAR(50)   NULL,                  -- per hamper, one of the ranges on the form, e.g. "₹1,000 – ₹2,000"
+    occasion      VARCHAR(100)  NULL,                  -- e.g. "Diwali / festival", "Client gifting"
+    deliverydate  DATE          NULL,
+    message       TEXT          NULL,
+    status        VARCHAR(20)   NOT NULL DEFAULT 'New', -- New, Contacted, Quote sent, Won, Lost
+    notes         TEXT          NULL,                  -- admin-only follow-up notes
+    createdat     TIMESTAMPTZ   NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS ix_enquiries_createdat ON enquiries(createdat DESC);
