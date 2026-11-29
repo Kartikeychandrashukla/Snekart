@@ -4,6 +4,7 @@ import logo from '../assets/logo.jpeg'
 const quickLinks = [
   { to: '/festivals',    label: 'Shop by Festival' },
   { to: '/occasions',    label: 'Shop by Occasion' },
+  { to: '/corporate',    label: 'Corporate & Bulk Orders' },
   { to: '/about',        label: 'About Us' },
   { to: '/blog',         label: 'Blog' },
 ]
@@ -16,7 +17,7 @@ const supportLinks = [
 export default function Footer() {
   return (
     <footer className="bg-forest text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-14 grid grid-cols-1 md:grid-cols-4 gap-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-14 grid grid-cols-1 md:grid-cols-3 gap-10">
 
         {/* Brand */}
         <div className="md:col-span-1">
@@ -61,19 +62,6 @@ export default function Footer() {
                 team@snekart.in
               </a>
             </li>
-          </ul>
-        </div>
-
-        {/* Taglines */}
-        <div>
-          <h4 className="text-white font-semibold text-sm mb-4 uppercase tracking-wider">Our Promise</h4>
-          <ul className="space-y-2 text-sage text-sm">
-            <li>Handpicked Quality</li>
-            <li>Delivered Across Lucknow</li>
-            <li>
-              <Link to="/corporate" className="hover:text-white transition-colors">Corporate & Bulk Orders</Link>
-            </li>
-            <li>Personalised Gifting</li>
           </ul>
         </div>
 

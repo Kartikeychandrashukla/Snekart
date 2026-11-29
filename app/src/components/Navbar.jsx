@@ -8,6 +8,7 @@ const navLinks = [
   { to: '/',             label: 'Home',         end: true },
   { to: '/festivals',    label: 'Festivals',    accent: true },
   { to: '/occasions',    label: 'Occasions',    accent: true },
+  { to: '/corporate',    label: 'Corporate',    accent: true },
   { to: '/about',        label: 'About Us' },
   { to: '/blog',         label: 'Blog' },
 ]
@@ -47,14 +48,14 @@ export default function Navbar() {
         </Link>
 
         {/* Nav Links */}
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden md:flex items-center gap-3 lg:gap-8">
           {navLinks.map(link => (
             <NavLink
               key={link.to}
               to={link.to}
               end={link.end}
               className={({ isActive }) =>
-                `text-sm font-medium transition-colors duration-150 ${
+                `text-sm font-medium whitespace-nowrap transition-colors duration-150 ${
                   isActive
                     ? 'text-forest border-b-2 border-forest pb-0.5'
                     : link.accent

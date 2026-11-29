@@ -61,40 +61,20 @@ export default function Home() {
             <p className="text-black text-lg leading-relaxed mb-8 max-w-md">
               Curated hampers for festivals, weddings, birthdays and corporate gifting — delivered across Lucknow.
             </p>
-            <Link
-              to="/occasions"
-              className="inline-block bg-forest text-white text-sm font-medium px-7 py-3 rounded-lg hover:bg-forest/90 transition-colors"
-            >
-              Explore Hampers
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── SHOP BY — three ways in ──────────────────────────────────────── */}
-      <section className="bg-white py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8">
-          <h2 className="text-3xl font-bold text-forest text-center mb-2">
-            Find the Right Hamper
-          </h2>
-          <p className="text-gray-400 text-center text-sm mb-10">
-            Shop by the festival you're celebrating, the occasion you're marking, or gifts for your team and clients.
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            {[
-              { to: '/festivals', title: 'Shop by Festival', desc: 'Hampers for Diwali, Christmas, New Year and more.' },
-              { to: '/occasions', title: 'Shop by Occasion', desc: 'Weddings, engagements, birthdays and every milestone.' },
-              { to: '/corporate', title: 'Corporate Gifting', desc: 'Hampers for employees, clients and partners.' },
-            ].map(card => (
+            <div className="flex flex-wrap gap-3">
               <Link
-                key={card.to}
-                to={card.to}
-                className="bg-cream border border-taupe rounded-2xl p-8 text-center hover:border-forest hover:shadow-sm transition-all duration-200"
+                to="/occasions"
+                className="inline-block bg-forest text-white text-sm font-medium px-7 py-3 rounded-lg hover:bg-forest/90 transition-colors"
               >
-                <h3 className="text-forest font-bold text-lg mb-1.5">{card.title}</h3>
-                <p className="text-gray-400 text-sm">{card.desc}</p>
+                Explore Hampers
               </Link>
-            ))}
+              <Link
+                to="/corporate"
+                className="inline-block bg-white/90 border border-forest text-forest text-sm font-medium px-7 py-3 rounded-lg hover:bg-white transition-colors"
+              >
+                Corporate &amp; Bulk Orders
+              </Link>
+            </div>
           </div>
         </div>
       </section>
