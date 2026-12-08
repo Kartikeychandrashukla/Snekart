@@ -14,6 +14,7 @@ export default {
         taupe:    "#E7E1D9",
         marigold: "#E3A857",
         blush:    "#F0B8C4",
+        festive:  "#B4232C", // deep festive red (the maroon box in the hero photo); white text passes contrast
       },
       fontFamily: {
         sans: ["Inter Variable", "Inter", "sans-serif"],
@@ -28,8 +29,14 @@ export default {
           from: { transform: "translateX(0)" },
           to:   { transform: "translateX(-50%)" },
         },
+        // A light streak that sweeps across a button, then rests until the next loop.
+        shine: {
+          "0%":        { transform: "translateX(-150%) skewX(-20deg)" },
+          "45%, 100%": { transform: "translateX(350%) skewX(-20deg)" },
+        },
       },
       animation: {
+        shine:       "shine 3.5s ease-in-out infinite",
         marquee:     "marquee 45s linear infinite",
         "fade-up":   "fade-up 0.45s ease-out both",
         "spin-slow": "spin 28s linear infinite",

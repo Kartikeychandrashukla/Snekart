@@ -85,11 +85,15 @@ export default function Home() {
               Pick from our catalogue and get a custom quote within one working day.
             </p>
           </div>
+          {/* Red "Order Now" with a periodic shine sweep (none for reduced-motion visitors) */}
           <Link
             to="/corporate"
-            className="shrink-0 inline-block bg-forest text-white text-sm font-medium px-7 py-3 rounded-lg hover:bg-forest/90 transition-colors text-center"
+            aria-label="Order Now: corporate and bulk orders"
+            className="group relative shrink-0 inline-flex items-center justify-center gap-2 overflow-hidden bg-festive text-white text-base font-bold tracking-wide px-9 py-4 rounded-xl shadow-lg shadow-festive/30 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-festive/40 hover:brightness-110"
           >
-            Corporate &amp; Bulk Orders
+            <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent animate-shine motion-reduce:hidden" />
+            <span className="relative">Order Now</span>
+            <span aria-hidden="true" className="relative transition-transform duration-300 group-hover:translate-x-1">→</span>
           </Link>
         </div>
       </section>
