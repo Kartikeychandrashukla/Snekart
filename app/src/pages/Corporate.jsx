@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { submitEnquiry } from '../services/api'
 import { usePreload } from '../ssr/preload'
@@ -24,18 +24,6 @@ const BUDGETS = [
   'Not sure yet',
 ]
 
-const benefits = [
-  { title: 'Any budget, any quantity', desc: 'From 10 hampers to a few thousand, at a price that suits you.' },
-  { title: 'Your brand, your note', desc: 'Add your logo, a personal message card or custom packaging.' },
-  { title: 'Delivered across Lucknow', desc: 'To your office, or straight to each person’s door.' },
-  { title: 'One point of contact', desc: 'One person handles your order from the quote to delivery.' },
-]
-
-const steps = [
-  { n: '1', title: 'Choose your hampers', desc: 'Browse our corporate catalogue and note the hampers you like.' },
-  { n: '2', title: 'Send an enquiry', desc: 'Tell us the hampers, quantity and date. It takes about a minute.' },
-  { n: '3', title: 'Get a quote, we deliver', desc: 'We reply within one working day, then pack by hand and deliver on time.' },
-]
 
 const EMPTY = {
   name: '', company: '', phone: '', email: '', quantity: '',
@@ -141,44 +129,9 @@ export default function Corporate() {
         </div>
       </div>
 
-      {/* ── Benefits ───────────────────────────────────────────────────── */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-8 py-16">
-        <h2 className="text-2xl font-bold text-forest mb-10 text-center">Why companies choose Snekart</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {benefits.map(b => (
-            <div key={b.title} className="bg-white border border-taupe rounded-2xl p-6">
-              <h3 className="text-forest font-bold mb-2">{b.title}</h3>
-              <p className="text-gray-500 text-sm leading-relaxed">{b.desc}</p>
-            </div>
-          ))}
-        </div>
-      </div>
+      <Benefits />
 
-      {/* ── How it works ───────────────────────────────────────────────── */}
-      <div className="bg-white border-y border-taupe">
-        <div className="max-w-5xl mx-auto px-4 sm:px-8 py-16">
-          <h2 className="text-2xl font-bold text-forest mb-10 text-center">How it works</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
-            {steps.map(s => (
-              <div key={s.n} className="text-center">
-                <div className="w-10 h-10 rounded-full bg-forest text-white font-bold flex items-center justify-center mx-auto mb-4">
-                  {s.n}
-                </div>
-                <h3 className="text-forest font-bold mb-1.5">{s.title}</h3>
-                <p className="text-gray-500 text-sm leading-relaxed">{s.desc}</p>
-              </div>
-            ))}
-          </div>
-          <div className="text-center mt-10">
-            <Link
-              to={catalogueUrl}
-              className="inline-block bg-forest text-white text-sm font-semibold px-7 py-3 rounded-xl hover:bg-forest/90 transition-colors"
-            >
-              Browse Corporate Hampers
-            </Link>
-          </div>
-        </div>
-      </div>
+      <HowItWorks catalogueUrl={catalogueUrl} />
 
       {/* ── Enquiry form ───────────────────────────────────────────────── */}
       <div id="enquiry" className="max-w-6xl mx-auto px-4 sm:px-8 py-16 sm:py-20 scroll-mt-20">
@@ -450,3 +403,162 @@ function Chips({ label, name, value, onChange, options }) {
 }
 
 const WHATSAPP_PATH = 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z'
+
+// ── Why companies choose Snekart ─────────────────────────────────────────────
+// Pastel cards wrapped like gifts: a ribbon and bow that turn festive red on hover.
+const BENEFITS = [
+  { title: 'Any budget, any quantity', desc: 'From 10 hampers to a few thousand, at a price that suits you.', tone: 'bg-sage/30',
+    icon: 'M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9' },
+  { title: 'Your brand, your note', desc: 'Add your logo, a personal message card or custom packaging.', tone: 'bg-peach/50',
+    icon: 'M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3zM6 6h.008v.008H6V6z' },
+  { title: 'Delivered with care', desc: 'To your office, or straight to each person’s door.', tone: 'bg-lavender/60',
+    icon: 'M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25' },
+  { title: 'One point of contact', desc: 'One person handles your order from the quote to delivery.', tone: 'bg-warm/60',
+    icon: 'M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z' },
+]
+
+function Benefits() {
+  return (
+    <section className="max-w-6xl mx-auto px-4 sm:px-8 py-16 sm:py-20">
+      <div className="text-center mb-12">
+        <p className="text-festive text-xs font-semibold uppercase tracking-widest mb-3">Why Snekart</p>
+        <h2 className="text-3xl font-bold text-forest">
+          Why companies{' '}
+          <span className="relative inline-block italic">
+            choose us
+            <svg aria-hidden="true" viewBox="0 0 200 12" preserveAspectRatio="none" className="absolute -bottom-2 left-0 w-full h-3 text-marigold">
+              <path d="M2 9 C 50 2, 150 2, 198 8" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+            </svg>
+          </span>
+        </h2>
+      </div>
+
+      <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {BENEFITS.map(b => (
+          <li
+            key={b.title}
+            className={`group relative overflow-hidden rounded-3xl ${b.tone} p-6 pt-7 pr-14 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-forest/10`}
+          >
+            {/* Ribbon and bow */}
+            <span aria-hidden="true" className="absolute inset-y-0 right-7 w-2.5 bg-white/60 transition-colors duration-300 group-hover:bg-festive/80" />
+            <svg aria-hidden="true" viewBox="0 0 32 20" className="absolute top-3 right-[17px] w-8 h-5 text-white/90 transition-all duration-300 group-hover:text-festive group-hover:scale-110">
+              <path fill="currentColor" d="M16 10C8 0 0 4 4 10c-4 6 4 10 12 0zM16 10c8-10 16-6 12 0 4 6-4 10-12 0z" />
+              <circle cx="16" cy="10" r="3" fill="currentColor" />
+            </svg>
+
+            <span className="flex w-12 h-12 items-center justify-center rounded-2xl bg-white/70 text-forest transition-all duration-300 group-hover:bg-forest group-hover:text-white group-hover:-rotate-6">
+              <svg aria-hidden="true" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d={b.icon} />
+              </svg>
+            </span>
+            <h3 className="text-forest font-bold text-lg mt-5 mb-2">{b.title}</h3>
+            <p className="text-forest/70 text-sm leading-relaxed">{b.desc}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+// ── How it works ─────────────────────────────────────────────────────────────
+// A 3-step timeline that walks through the steps by itself until the visitor points at,
+// taps or tabs to one. No auto-advance for reduced-motion visitors.
+const STEPS = [
+  { title: 'Choose your hampers', desc: 'Browse our corporate catalogue and note the hampers you like.',
+    icon: 'M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z' },
+  { title: 'Send an enquiry', desc: 'Tell us the hampers, quantity and date. It takes about a minute.',
+    icon: 'M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5' },
+  { title: 'Get a quote, we deliver', desc: 'We reply within one working day, then pack by hand and deliver on time.',
+    icon: 'M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12' },
+]
+
+function HowItWorks({ catalogueUrl }) {
+  const [active, setActive] = useState(0)
+  const [auto, setAuto] = useState(true)
+
+  useEffect(() => {
+    if (!auto || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = setInterval(() => setActive(a => (a + 1) % STEPS.length), 3500)
+    return () => clearInterval(timer)
+  }, [auto])
+
+  function pick(i) {
+    setAuto(false)
+    setActive(i)
+  }
+
+  return (
+    <section className="relative overflow-hidden bg-white border-y border-taupe">
+      <div aria-hidden="true" className="pointer-events-none absolute -left-24 top-10 w-72 h-72 rounded-full bg-sage/20 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-24 bottom-0 w-72 h-72 rounded-full bg-peach/30 blur-3xl" />
+
+      <div className="relative max-w-5xl mx-auto px-4 sm:px-8 py-16 sm:py-20">
+        <div className="text-center mb-12">
+          <p className="text-festive text-xs font-semibold uppercase tracking-widest mb-3">Simple as 1, 2, 3</p>
+          <h2 className="text-3xl font-bold text-forest">How it works</h2>
+        </div>
+
+        <ol className="relative grid gap-4 sm:grid-cols-3 sm:gap-6">
+          {/* Track and progress: down the left on phones, across the circles from sm up */}
+          <span aria-hidden="true" className="sm:hidden absolute left-8 top-8 bottom-8 border-l-2 border-dashed border-taupe" />
+          <span aria-hidden="true" className="hidden sm:block absolute top-8 left-[16.67%] right-[16.67%] border-t-2 border-dashed border-taupe" />
+          <span
+            aria-hidden="true"
+            className="hidden sm:block absolute top-8 -mt-px left-[16.67%] h-[3px] rounded-full bg-marigold transition-[width] duration-700 ease-out"
+            style={{ width: `${(active / (STEPS.length - 1)) * 66.66}%` }}
+          />
+
+          {STEPS.map((s, i) => {
+            const on = i === active
+            const done = i < active
+            return (
+              <li key={s.title}>
+                <button
+                  type="button"
+                  onClick={() => pick(i)}
+                  onMouseEnter={() => pick(i)}
+                  onFocus={() => pick(i)}
+                  aria-current={on ? 'step' : undefined}
+                  className="group w-full flex sm:flex-col items-start sm:items-center gap-4 sm:gap-0 text-left sm:text-center rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-marigold focus-visible:ring-offset-4"
+                >
+                  <span
+                    className={`relative z-10 flex w-16 h-16 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-500 ${
+                      on
+                        ? 'bg-forest border-forest text-white scale-110 shadow-lg shadow-forest/25 ring-8 ring-sage/25'
+                        : done
+                          ? 'bg-sage/40 border-sage text-forest'
+                          : 'bg-cream border-taupe text-forest group-hover:border-forest'
+                    }`}
+                  >
+                    <svg aria-hidden="true" className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d={s.icon} />
+                    </svg>
+                    <span className="absolute -top-1 -right-1 flex w-6 h-6 items-center justify-center rounded-full bg-marigold text-forest text-[11px] font-bold ring-2 ring-white">
+                      {i + 1}
+                    </span>
+                  </span>
+                  <span className={`block flex-1 sm:mt-6 rounded-2xl p-4 sm:p-5 transition-all duration-500 ${on ? 'bg-cream shadow-sm' : ''}`}>
+                    <span className="block text-forest font-bold mb-1.5">{s.title}</span>
+                    <span className={`block text-sm leading-relaxed transition-colors duration-500 ${on ? 'text-gray-700' : 'text-gray-500'}`}>{s.desc}</span>
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 mt-12">
+          <Link
+            to={catalogueUrl}
+            className="inline-block bg-forest text-white text-sm font-semibold px-7 py-3.5 rounded-xl shadow-lg shadow-forest/20 hover:bg-forest/90 hover:-translate-y-0.5 transition-all"
+          >
+            Browse Corporate Hampers
+          </Link>
+          <a href="#enquiry" className="text-festive text-sm font-semibold hover:underline">
+            or request a quote ↓
+          </a>
+        </div>
+      </div>
+    </section>
+  )
+}
