@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { getOrders, getCategories, deleteProduct, optimizeExistingImages, getTestimonials, getEnquiries, updateEnquiry, deleteEnquiry } from '../../services/api'
+import { getOrders, getCategories, deleteProduct, optimizeExistingImages, getTestimonials, getEnquiries, updateEnquiry, deleteEnquiry, getHomeSlides } from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
 import { useBlog } from '../../context/BlogContext'
 import { useProducts } from '../../context/ProductsContext'
@@ -10,6 +10,7 @@ import AdminCategoryModal from '../../components/AdminCategoryModal'
 import AdminCategoryContentModal from '../../components/AdminCategoryContentModal'
 import AdminTestimonialModal from '../../components/AdminTestimonialModal'
 import AdminTierModal from '../../components/AdminTierModal'
+import AdminHomeSlideModal from '../../components/AdminHomeSlideModal'
 import { useTiers } from '../../context/TiersContext'
 import { TIER_COLORS, tierPriceRange } from '../../utils/tiers'
 import StatusToast from '../../components/Toast'
@@ -89,6 +90,7 @@ export default function AdminDashboard() {
             { key: 'tiers',      label: 'Tiers' },
             { key: 'blog',       label: 'Blog Posts' },
             { key: 'testimonials', label: 'Testimonials' },
+            { key: 'homevideos', label: 'Home Videos' },
           ].map(t => (
             <button
               key={t.key}
@@ -106,6 +108,8 @@ export default function AdminDashboard() {
 
         {tab === 'enquiries' ? (
           <AdminEnquiriesPanel />
+        ) : tab === 'homevideos' ? (
+          <AdminHomeVideosPanel />
         ) : tab === 'blog' ? (
           <AdminBlogPanel />
         ) : tab === 'testimonials' ? (
@@ -1027,6 +1031,90 @@ function EnquiryCard({ enquiry: e, onSaved, onDeleted, onToast }) {
           {saving ? 'Saving…' : 'Save'}
         </button>
       </div>
+    </div>
+  )
+}
+
+// ── Home Videos (the 6-slide video carousel on the Home page) ─────────────────
+const HOME_SLIDE_SLOTS = [1, 2, 3, 4, 5, 6]
+
+function AdminHomeVideosPanel() {
+  const [slides, setSlides] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [editing, setEditing] = useState(null) // slot number
+  const [toast, setToast] = useState(null)
+
+  function refetch() {
+    return getHomeSlides()
+      .then(setSlides)
+      .finally(() => setLoading(false))
+  }
+
+  useEffect(() => {
+    refetch()
+  }, [])
+
+  const bySlot = Object.fromEntries(slides.map(s => [s.slot, s]))
+
+  return (
+    <div>
+      <p className="text-gray-400 text-sm mb-6">
+        {slides.length} of 6 slides have a video · they appear on the Home page in this order, below the featured hampers.
+        Empty slides are skipped; with no videos, the carousel is hidden.
+      </p>
+
+      {loading ? (
+        <p className="text-gray-400 text-sm text-center py-20">Loading slides...</p>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          {HOME_SLIDE_SLOTS.map(slot => {
+            const s = bySlot[slot]
+            return (
+              <button
+                key={slot}
+                type="button"
+                onClick={() => setEditing(slot)}
+                className={`group text-left rounded-2xl overflow-hidden border transition-colors ${
+                  s ? 'border-taupe bg-white hover:border-forest' : 'border-dashed border-taupe bg-cream hover:border-forest'
+                }`}
+              >
+                <div className="relative aspect-[9/16] bg-cream flex items-center justify-center">
+                  {s ? (
+                    s.poster
+                      ? <img src={s.poster} alt="" className="w-full h-full object-cover" />
+                      : <video src={`${s.video}#t=0.1`} preload="metadata" muted playsInline className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-forest/50 text-sm font-semibold">+ Add video</span>
+                  )}
+                  <span className="absolute top-2 left-2 bg-forest text-white text-[11px] font-bold px-2 py-0.5 rounded-full">{slot}</span>
+                </div>
+                <div className="px-3 py-2.5">
+                  <p className="text-forest text-xs font-semibold truncate">{s ? (s.caption || 'No caption') : `Slide ${slot} – empty`}</p>
+                  <p className="text-gray-400 text-[11px] truncate">{s ? (s.linkUrl || 'No button') : 'Click to add'}</p>
+                </div>
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      {editing && (
+        <AdminHomeSlideModal
+          slot={editing}
+          slide={bySlot[editing]}
+          onClose={() => setEditing(null)}
+          onSaved={refetch}
+          onToast={(message, type) => setToast({ message, type })}
+        />
+      )}
+
+      {toast && (
+        <StatusToast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
     </div>
   )
 }

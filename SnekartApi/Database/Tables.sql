@@ -257,3 +257,16 @@ CREATE TABLE IF NOT EXISTS enquiries (
 );
 
 CREATE INDEX IF NOT EXISTS ix_enquiries_createdat ON enquiries(createdat DESC);
+
+-- -----------------------------------------------------------------------------
+-- homeslides  (the 6 video slides on the Home page; managed in Admin → Home Videos)
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS homeslides (
+    slot       INT            PRIMARY KEY CHECK (slot BETWEEN 1 AND 6), -- position in the carousel
+    video      VARCHAR(1000)  NOT NULL,              -- usually /api/uploads/video/…
+    poster     VARCHAR(1000)  NULL,                  -- optional cover image shown before it plays
+    caption    VARCHAR(100)   NULL,                  -- e.g. "Unboxing our Diwali hamper"
+    linkurl    VARCHAR(300)   NULL,                  -- optional, e.g. /shop/… or /festivals/diwali
+    linktext   VARCHAR(40)    NULL,                  -- button text; "Shop this" when empty
+    updatedat  TIMESTAMPTZ    NOT NULL DEFAULT now()
+);

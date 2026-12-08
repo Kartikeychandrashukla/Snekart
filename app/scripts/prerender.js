@@ -99,6 +99,8 @@ const posts = await getJson('/api/blogposts')
 const testimonials = (await getJson('/api/testimonials', { optional: true, attempts: 3 })) ?? []
 // Tier names/colours for badges. Optional too: without them badges fall back to default colours.
 const tiers = (await getJson('/api/tiers', { optional: true, attempts: 3 })) ?? []
+// Home-page video slides. Optional too: before the migration has run, Home builds without them.
+const homeSlides = (await getJson('/api/homeslides', { optional: true, attempts: 3 })) ?? []
 
 if (!ALLOW_EMPTY) {
   if (products.length === 0) fail('the API returned no products. Set PRERENDER_ALLOW_EMPTY=1 if that is intended.')
@@ -177,7 +179,7 @@ const written = []
 for (const r of routes) {
   const preload = {
     route: r.route, ...shared,
-    ...(r.route === '/' && { testimonials }),
+    ...(r.route === '/' && { testimonials, homeSlides }),
     ...(r.product && { product: r.product }), ...(r.post && { post: r.post }),
   }
   const { html, seo } = await render(r.route, preload)

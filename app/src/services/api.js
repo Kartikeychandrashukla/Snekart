@@ -473,3 +473,29 @@ export async function deleteEnquiry(id) {
   if (!res.ok) throw new Error(data.message || 'Failed to delete enquiry')
   return data
 }
+
+// ── Home-page video slides (6 slots) ──────────────────────────────────────────
+export async function getHomeSlides() {
+  const res = await fetch(`${BASE_URL}/homeslides`)
+  if (!res.ok) return []
+  return res.json()
+}
+
+// slide: { video, poster, caption, linkUrl, linkText }
+export async function saveHomeSlide(slot, slide) {
+  const res = await apiFetch(`${BASE_URL}/homeslides/${slot}`, {
+    method:  'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body:    JSON.stringify(slide),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.message || 'Failed to save slide')
+  return data
+}
+
+export async function deleteHomeSlide(slot) {
+  const res = await apiFetch(`${BASE_URL}/homeslides/${slot}`, { method: 'DELETE' })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok && res.status !== 404) throw new Error(data.message || 'Failed to remove slide')
+  return data
+}

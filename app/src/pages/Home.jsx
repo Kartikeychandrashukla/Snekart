@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useProducts } from '../context/ProductsContext'
 import { usePreload } from '../ssr/preload'
-import { getTestimonials } from '../services/api'
+import { getTestimonials, getHomeSlides } from '../services/api'
+import VideoReels from '../components/VideoReels'
 import heroImage from '../assets/hero.jpeg'
 import { thumbnailUrl, thumbnailSrcSet } from '../utils/images'
 import { useTiers } from '../context/TiersContext'
@@ -27,6 +28,14 @@ export default function Home() {
       .then(fresh => { if (fresh.length > 0 || !preload.testimonials) setTestimonials(fresh) })
       .catch(() => {})
   }, [preload.testimonials])
+
+  // Video slides from Admin → Home Videos: build-time list first, then a quiet refresh.
+  const [homeSlides, setHomeSlides] = useState(() => preload.homeSlides ?? [])
+  useEffect(() => {
+    getHomeSlides()
+      .then(fresh => { if (fresh.length > 0 || !preload.homeSlides) setHomeSlides(fresh) })
+      .catch(() => {})
+  }, [preload.homeSlides])
 
   return (
     <div className="bg-cream">
@@ -62,6 +71,9 @@ export default function Home() {
 
       {/* ── FEATURED HAMPERS: spotlight ──────────────────────────────────── */}
       <FeaturedSpotlight kits={featuredKits} />
+
+      {/* ── VIDEO CAROUSEL (Admin → Home Videos; hidden until a slide has a video) ── */}
+      <VideoReels slides={homeSlides} />
 
       {/* ── CORPORATE & BULK ORDERS ──────────────────────────────────────── */}
       <section className="bg-white py-14">
