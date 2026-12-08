@@ -550,12 +550,17 @@ function HowItWorks({ catalogueUrl }) {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 mt-12">
           <Link
             to={catalogueUrl}
-            className="inline-block bg-forest text-white text-sm font-semibold px-7 py-3.5 rounded-xl shadow-lg shadow-forest/20 hover:bg-forest/90 hover:-translate-y-0.5 transition-all"
+            className="w-full max-w-xs sm:w-auto text-center inline-block bg-forest text-white text-sm font-semibold px-7 py-3.5 rounded-xl shadow-lg shadow-forest/20 hover:bg-forest/90 hover:-translate-y-0.5 transition-all"
           >
             Browse Corporate Hampers
           </Link>
-          <a href="#enquiry" className="text-festive text-sm font-semibold hover:underline">
-            or request a quote ↓
+          <a
+            href="#enquiry"
+            className="group relative w-full max-w-xs sm:w-auto inline-flex items-center justify-center gap-2 overflow-hidden bg-festive text-white text-sm font-bold tracking-wide px-7 py-3.5 rounded-xl shadow-lg shadow-festive/30 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-festive/40 hover:brightness-110"
+          >
+            <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent animate-shine motion-reduce:hidden" />
+            <span className="relative">Request a Quote</span>
+            <span aria-hidden="true" className="relative transition-transform duration-300 group-hover:translate-y-0.5">↓</span>
           </a>
         </div>
       </div>
