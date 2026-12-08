@@ -6,7 +6,6 @@ export default function Festivals() {
       type="Festival"
       field="festival"
       title="Shop by Festival"
-      subtitle="Kits made for the festivities."
       seoTitle="Diwali, Rakhi & Festival Gift Hampers in Lucknow – Snekart"
     />
   )

@@ -58,7 +58,7 @@ export default function Footer() {
               </li>
             ))}
             <li>
-              <a href="mailto:hello@snekart.in" className="text-sage text-sm hover:text-white transition-colors">
+              <a href="mailto:team@snekart.in" className="text-sage text-sm hover:text-white transition-colors">
                 team@snekart.in
               </a>
             </li>

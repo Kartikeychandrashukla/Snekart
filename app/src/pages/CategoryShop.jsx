@@ -13,7 +13,7 @@ import { usePreload } from '../ssr/preload'
 // Occasions bought in bulk: their pages offer a quote request (the /corporate enquiry form).
 const BULK_OCCASIONS = ['corporate', 'client-gifting']
 
-export default function CategoryShop({ type, field, title, subtitle, seoTitle }) {
+export default function CategoryShop({ type, field, title, seoTitle }) {
   const { slug }       = useParams()
   const [searchParams] = useSearchParams()
   const { products, loading: productsLoading } = useProducts()
@@ -70,7 +70,6 @@ export default function CategoryShop({ type, field, title, subtitle, seoTitle })
       : `Shop gift hampers for ${nameList}, delivered across Lucknow by Snekart.`)
 
   const heading = content?.heading ?? (activeName ? `${activeName} Gift Hampers` : title)
-  const intro   = content?.intro ?? (activeName ? `Curated ${activeName} kits, delivered across Lucknow.` : subtitle)
 
   const otherCategories = categories.filter(c => c.slug !== active)
 
@@ -78,47 +77,26 @@ export default function CategoryShop({ type, field, title, subtitle, seoTitle })
     <div className="bg-cream min-h-screen">
       <Seo title={pageTitle} description={pageDescription} />
 
-      {/* Header */}
-      <div className="bg-white border-b border-taupe">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10">
-          <nav aria-label="Breadcrumb" className="text-xs text-gray-400 mb-3">
-            <Link to="/" className="hover:text-forest">Home</Link>
-            <span className="mx-1.5">/</span>
-            {activeName ? (
-              <>
-                <Link to={basePath} className="hover:text-forest">{typeLabel}</Link>
-                <span className="mx-1.5">/</span>
-                <span className="text-forest">{activeName}</span>
-              </>
-            ) : (
-              <span className="text-forest">{typeLabel}</span>
-            )}
-          </nav>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
-            <div>
-              <h1 className="text-3xl font-bold text-forest mb-1">{heading}</h1>
-              <p className="text-gray-400 text-sm">{intro}</p>
-            </div>
-            {type === 'Occasion' && BULK_OCCASIONS.includes(active) && (
-              <div className="shrink-0 md:text-right">
-                <Link
-                  to="/corporate#enquiry"
-                  className="inline-block bg-forest text-white text-sm font-semibold px-6 py-3 rounded-xl hover:bg-forest/90 transition-colors"
-                >
-                  Request a Bulk Quote
-                </Link>
-                <p className="text-gray-400 text-xs mt-1.5">Found hampers you like? Tell us the quantity.</p>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8">
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10">
+        {/* Page heading: one compact row (the build needs an <h1> on every page) */}
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+          <h1 className="text-2xl font-bold text-forest">{heading}</h1>
+          {type === 'Occasion' && BULK_OCCASIONS.includes(active) && (
+            <Link
+              to="/corporate#enquiry"
+              className="shrink-0 bg-forest text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-forest/90 transition-colors"
+            >
+              Request a Bulk Quote
+            </Link>
+          )}
+        </div>
+        {/* Intro text only when written in Admin → Categories → Page content */}
+        {content?.intro && <p className="text-gray-500 text-sm -mt-3 mb-5 max-w-3xl">{content.intro}</p>}
 
         {/* Category selector — real links so search engines can crawl each category page */}
         {categories.length > 0 && (
-          <div className="flex gap-2 flex-wrap mb-10">
+          <div className="flex gap-2 flex-wrap mb-6">
             <Link
               to={basePath}
               className={`text-sm px-4 py-2 rounded-full border transition-colors ${
@@ -151,16 +129,11 @@ export default function CategoryShop({ type, field, title, subtitle, seoTitle })
             below the fold meanwhile. */}
         {categoriesLoaded && !productsLoading && (
           <>
-          {/* Section title */}
-          <div className="mb-6 flex items-center justify-between">
-            <div>
-              <h2 className="text-xl font-bold text-forest">
-                {activeName ? `Kits for ${activeName}` : `All ${type} Kits`}
-              </h2>
-              <p className="text-gray-400 text-sm mt-0.5">
-                {filtered.length} kit{filtered.length !== 1 ? 's' : ''} available
-              </p>
-            </div>
+          {/* Kit count */}
+          <div className="mb-5 flex items-center justify-between">
+            <p className="text-gray-400 text-sm">
+              {filtered.length} kit{filtered.length !== 1 ? 's' : ''} available
+            </p>
             {active !== 'all' && (
               <Link
                 to={basePath}
