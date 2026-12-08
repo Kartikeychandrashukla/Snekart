@@ -20,6 +20,13 @@ export default function Navbar() {
 
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  // The header is the hamper's lid: once the page scrolls it "lifts", casting a deeper shadow.
+  const [lifted, setLifted] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setLifted(window.scrollY > 8)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   const dropdownRef = useRef(null)
 
@@ -34,7 +41,13 @@ export default function Navbar() {
   }, [])
 
   return (
-    <nav className="bg-white sticky top-0 z-40">
+    <nav
+      className={`bg-white sticky top-0 z-40 transition-shadow duration-500 ${
+        lifted
+          ? 'shadow-[0_18px_30px_-14px_rgba(47,74,63,0.55)]'
+          : 'shadow-[0_8px_14px_-10px_rgba(47,74,63,0.35)]'
+      }`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
 
         {/* Logo */}

@@ -4,6 +4,7 @@ import { useProducts } from '../context/ProductsContext'
 import { usePreload } from '../ssr/preload'
 import { getTestimonials, getHomeSlides } from '../services/api'
 import VideoReels from '../components/VideoReels'
+import HamperLid from '../components/HamperLid'
 import heroImage from '../assets/hero.jpeg'
 import { thumbnailUrl, thumbnailSrcSet } from '../utils/images'
 import { useTiers } from '../context/TiersContext'
@@ -38,7 +39,10 @@ export default function Home() {
   }, [preload.homeSlides])
 
   return (
-    <div className="bg-cream">
+    <div className="relative bg-cream">
+      {/* The closed hamper lid: lifts away on the first scroll or tap */}
+      <HamperLid />
+
       <Seo
         title="Snekart – Gift Hampers & Personalised Gifts in Lucknow"
         description="Thoughtful gift hampers delivered across Lucknow for birthdays, anniversaries, festivals and every occasion."
