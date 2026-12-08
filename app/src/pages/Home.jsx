@@ -9,19 +9,6 @@ import { useTiers } from '../context/TiersContext'
 import { tierBadgeClass } from '../utils/tiers'
 import Seo from '../components/Seo'
 
-// ── Value prop icons ───────────────────────────────────────────────────────────
-function LeafIcon()  { return <svg className="w-6 h-6 text-forest/60" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 3c-4.97 0-9 3.185-9 7.115C3 14.04 7.03 17.23 12 17.23c1.903 0 3.674-.485 5.16-1.319L21 18l-1.34-3.93C20.625 12.96 21 11.81 21 10.115 21 6.185 16.97 3 12 3z"/></svg> }
-function HeartIcon() { return <svg className="w-6 h-6 text-forest/60" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg> }
-function BadgeIcon() { return <svg className="w-6 h-6 text-forest/60" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 01-.982-3.172M9.497 14.25a7.454 7.454 0 00.981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 007.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 002.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 012.916.52 6.003 6.003 0 01-5.395 4.972m0 0a6.726 6.726 0 01-2.749 1.35m0 0a6.772 6.772 0 01-3.044 0"/></svg> }
-function GlobeIcon() { return <svg className="w-6 h-6 text-forest/60" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418"/></svg> }
-
-const valueProps = [
-  { Icon: LeafIcon,  title: 'Handpicked Quality',      desc: 'Every item is chosen, checked and packed by hand.' },
-  { Icon: GlobeIcon, title: 'Delivered Across Lucknow', desc: 'To homes and offices all over the city.' },
-  { Icon: BadgeIcon, title: 'Corporate & Bulk Orders', desc: 'Hampers for teams, clients and events.' },
-  { Icon: HeartIcon, title: 'Personalised Gifting',    desc: 'Put together for the person and the moment.' },
-]
-
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function Home() {
   const { products } = useProducts()
@@ -95,20 +82,9 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── VALUE PROPS ──────────────────────────────────────────────────── */}
-      <section className="bg-cream border-y border-taupe py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-taupe">
-          {valueProps.map(({ Icon, title, desc }) => (
-            <div key={title} className="flex items-start gap-4 px-6 py-4 lg:py-0 first:pl-0 last:pr-0">
-              <Icon />
-              <div>
-                <p className="text-forest font-semibold text-sm mb-1">{title}</p>
-                <p className="text-gray-400 text-xs leading-relaxed">{desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      {/* ── OCCASIONS RIBBON + WHY SNEKART (bento) ─────────────────────────── */}
+      <OccasionRibbon categories={preload.categories} />
+      <WhySnekart />
 
       {/* ── TESTIMONIALS (Admin → Testimonials; hidden until there is one) ──── */}
       {testimonials.length > 0 && <Testimonials items={testimonials} />}
@@ -228,7 +204,7 @@ function FeaturedSpotlight({ kits }) {
           </p>
 
           <ul className="flex flex-wrap gap-2 mb-9">
-            {['Handpicked items', 'Beautifully packed', 'Delivered across Lucknow'].map(point => (
+            {['Handpicked items', 'Beautifully packed', 'Doorstep delivery'].map(point => (
               <li key={point} className="flex items-center gap-1.5 text-white/90 text-xs font-medium border border-white/15 bg-white/5 rounded-full px-3 py-1.5">
                 <svg className="w-3.5 h-3.5 text-marigold" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
@@ -358,7 +334,7 @@ function Seal({ className }) {
           </defs>
           {/* textLength spreads the words evenly round the whole circle (2π × 36 ≈ 226) */}
           <text className="fill-marigold" style={{ fontSize: '10px', fontWeight: 600 }}>
-            <textPath href="#seal-circle" textLength="222" lengthAdjust="spacing">HANDPACKED • IN LUCKNOW •</textPath>
+            <textPath href="#seal-circle" textLength="222" lengthAdjust="spacing">HANDPACKED • WITH CARE •</textPath>
           </text>
         </svg>
         <svg viewBox="0 0 24 24" className="absolute inset-0 m-auto w-7 h-7 text-marigold" fill="currentColor">
@@ -366,5 +342,123 @@ function Seal({ className }) {
         </svg>
       </div>
     </div>
+  )
+}
+
+// ── Occasions ribbon ───────────────────────────────────────────────────────────
+// A slightly tilted green band of festival and occasion names (from Admin → Categories), each a
+// link to its page, scrolling sideways. Pauses on hover; stands still for reduced-motion visitors.
+function OccasionRibbon({ categories }) {
+  const items = [
+    ...(categories?.Festival ?? []).map(c => ({ name: c.name, to: `/festivals/${c.slug}` })),
+    ...(categories?.Occasion ?? []).map(c => ({ name: c.name, to: `/occasions/${c.slug}` })),
+  ]
+  if (items.length === 0) return null
+
+  // Repeat short lists so one copy is wider than the screen (no gap in the loop).
+  const copy = []
+  while (copy.length < 14) copy.push(...items)
+
+  const renderCopy = hidden => (
+    <ul className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
+      {copy.map((item, i) => (
+        <li key={i} className="flex items-center">
+          <Link
+            to={item.to}
+            tabIndex={hidden ? -1 : undefined}
+            className="px-6 text-lg sm:text-xl font-semibold text-cream hover:text-marigold transition-colors whitespace-nowrap"
+          >
+            {item.name}
+          </Link>
+          <span className="text-marigold text-sm" aria-hidden="true">✦</span>
+        </li>
+      ))}
+    </ul>
+  )
+
+  return (
+    <nav aria-label="Shop by festival or occasion" className="overflow-hidden bg-cream py-10">
+      <div className="-rotate-1 bg-forest py-4 shadow-lg motion-reduce:overflow-x-auto">
+        <div className="flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none">
+          {renderCopy(false)}
+          {renderCopy(true)}
+        </div>
+      </div>
+    </nav>
+  )
+}
+
+// ── Why Snekart: bento grid ────────────────────────────────────────────────────
+// Four tiles of different sizes and colours instead of a plain row of icons.
+function WhySnekart() {
+  return (
+    <section className="bg-cream pb-20" aria-labelledby="why-heading">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        <div className="max-w-2xl mb-10">
+          <p className="text-marigold text-xs font-semibold uppercase tracking-[0.2em] mb-3">Why Snekart</p>
+          <h2 id="why-heading" className="text-3xl sm:text-4xl font-bold text-forest leading-tight">
+            Thoughtful from the first pick to the doorstep.
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 lg:auto-rows-[minmax(200px,auto)] gap-4">
+
+          {/* Big photo tile */}
+          <div
+            className="relative sm:col-span-2 lg:row-span-2 min-h-[320px] rounded-3xl overflow-hidden bg-cover bg-[position:70%_60%]"
+            style={{ backgroundImage: `url(${heroImage})` }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-t from-forest via-forest/40 to-transparent" />
+            <div className="absolute bottom-0 p-7 sm:p-9">
+              <span className="inline-block bg-marigold text-forest text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-4">
+                Handpicked Quality
+              </span>
+              <p className="text-white text-2xl sm:text-3xl font-bold leading-snug max-w-md">
+                Every item is chosen, checked and packed by hand.
+              </p>
+            </div>
+          </div>
+
+          {/* Delivery tile */}
+          <div className="relative sm:col-span-2 rounded-3xl bg-peach p-7 pb-28 lg:pb-7 overflow-hidden transition-transform duration-300 hover:-translate-y-1">
+            <p className="text-forest/60 text-xs font-semibold uppercase tracking-wider mb-2">Delivery</p>
+            <h3 className="text-forest text-2xl font-bold mb-1">Delivered to Your Door</h3>
+            <p className="text-forest/70 text-sm max-w-[16rem]">To homes and offices, packed with care.</p>
+            {/* Route from shop to door */}
+            <svg aria-hidden="true" viewBox="0 0 220 110" className="absolute right-4 bottom-3 w-48 sm:w-56 text-forest" fill="none">
+              <path d="M18 88 C 60 20, 120 110, 196 34" stroke="currentColor" strokeWidth="2.5" strokeDasharray="6 7" strokeLinecap="round" opacity=".45" />
+              <circle cx="18" cy="88" r="7" fill="currentColor" />
+              <path d="M196 8c-8.3 0-15 6.5-15 14.6C181 33.5 196 48 196 48s15-14.5 15-25.4C211 14.5 204.3 8 196 8z" fill="#2F4A3F" />
+              <circle cx="196" cy="22" r="5" fill="#F6C9B2" />
+            </svg>
+          </div>
+
+          {/* Corporate tile (links to /corporate) */}
+          <Link
+            to="/corporate"
+            className="group relative rounded-3xl bg-forest p-7 flex flex-col justify-between min-h-[200px] transition-transform duration-300 hover:-translate-y-1"
+          >
+            <div>
+              <h3 className="text-white text-xl font-bold mb-1.5">Corporate &amp; Bulk Orders</h3>
+              <p className="text-sage text-sm">Hampers for teams, clients and events.</p>
+            </div>
+            <span className="inline-flex items-center gap-2 text-marigold text-sm font-semibold mt-6">
+              Get a quote
+              <span className="w-8 h-8 rounded-full bg-marigold text-forest flex items-center justify-center transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
+            </span>
+          </Link>
+
+          {/* Personalised tile, with a little gift note */}
+          <div className="relative rounded-3xl bg-lavender p-7 min-h-[200px] overflow-hidden transition-transform duration-300 hover:-translate-y-1">
+            <h3 className="text-forest text-xl font-bold mb-1.5">Personalised Gifting</h3>
+            <p className="text-forest/70 text-sm mb-6">Put together for the person and the moment.</p>
+            <div aria-hidden="true" className="absolute -right-3 -bottom-3 w-40 rotate-6 bg-white rounded-xl shadow-lg px-4 py-3">
+              <p className="text-gray-400 text-[10px] uppercase tracking-wider mb-1">A note for you</p>
+              <p className="text-forest text-sm italic leading-snug">“Made just for you, with love.” <span className="text-blush not-italic">♥</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   )
 }
