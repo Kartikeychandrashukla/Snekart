@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import logo from '../assets/logo.jpeg'
+import { whatsappLink, WHATSAPP_DISPLAY } from '../config/contact'
 
 const quickLinks = [
   { to: '/festivals',    label: 'Shop by Festival' },
@@ -57,6 +58,16 @@ export default function Footer() {
                 </Link>
               </li>
             ))}
+            <li>
+              <a
+                href={whatsappLink('Hi Snekart! I would like to know more about your gift hampers.')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sage text-sm hover:text-white transition-colors"
+              >
+                WhatsApp: {WHATSAPP_DISPLAY}
+              </a>
+            </li>
             <li>
               <a href="mailto:team@snekart.in" className="text-sage text-sm hover:text-white transition-colors">
                 team@snekart.in

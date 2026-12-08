@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { submitEnquiry } from '../services/api'
 import { usePreload } from '../ssr/preload'
 import Seo from '../components/Seo'
+import { whatsappLink } from '../config/contact'
 
 const OCCASIONS = [
   'Diwali / festival gifting',
@@ -185,7 +186,16 @@ export default function Corporate() {
         <p className="text-gray-500 text-sm text-center mb-8">
           Haven&apos;t picked your hampers yet?{' '}
           <Link to={catalogueUrl} className="text-forest font-semibold hover:underline">Browse the catalogue</Link>
-          {' '}first. Prefer email? Write to{' '}
+          {' '}first. Prefer to talk?{' '}
+          <a
+            href={whatsappLink('Hi Snekart! I would like a quote for corporate / bulk hampers.')}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-forest font-semibold hover:underline"
+          >
+            WhatsApp us
+          </a>
+          {' '}or email{' '}
           <a href="mailto:team@snekart.in" className="text-forest font-semibold hover:underline">team@snekart.in</a>
         </p>
 

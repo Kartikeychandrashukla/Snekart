@@ -4,6 +4,7 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Toast from '../components/Toast'
 import ScrollToTop from '../components/ScrollToTop'
+import WhatsAppButton from '../components/WhatsAppButton'
 import { useAuth } from '../context/AuthContext'
 
 export default function RootLayout() {
@@ -47,6 +48,7 @@ export default function RootLayout() {
         </Suspense>
       </main>
       <Footer />
+      <WhatsAppButton />
     </div>
   )
 }
