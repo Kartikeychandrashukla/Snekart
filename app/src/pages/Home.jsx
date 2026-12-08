@@ -4,7 +4,9 @@ import { useProducts } from '../context/ProductsContext'
 import { usePreload } from '../ssr/preload'
 import { getTestimonials } from '../services/api'
 import heroImage from '../assets/hero.jpeg'
-import { thumbnailUrl } from '../utils/images'
+import { thumbnailUrl, thumbnailSrcSet } from '../utils/images'
+import { useTiers } from '../context/TiersContext'
+import { tierBadgeClass } from '../utils/tiers'
 import Seo from '../components/Seo'
 
 // ── Value prop icons ───────────────────────────────────────────────────────────
@@ -71,48 +73,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── FEATURED KITS ────────────────────────────────────────────────── */}
-      <section className="py-16" style={{ backgroundColor: '#EDE8E1' }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col lg:flex-row items-center gap-12">
-
-          {/* Left text */}
-          <div className="lg:w-80 shrink-0">
-            <h2 className="text-4xl font-bold text-forest leading-tight mb-4">
-              Curated Hampers.<br />Made to Impress.
-            </h2>
-            <p className="text-gray-500 text-sm leading-relaxed mb-7">
-              Every hamper is handpicked and beautifully packed — the kind of gift people remember.
-            </p>
-            <Link
-              to="/occasions"
-              className="inline-block bg-forest text-white text-sm font-medium px-6 py-3 rounded-lg hover:bg-forest/90 transition-colors"
-            >
-              Shop All Hampers
-            </Link>
-          </div>
-
-          {/* Right kit images */}
-          {featuredKits.length > 0 && (
-          <div className="w-full lg:flex-1 min-w-0 flex gap-4 overflow-x-auto pb-1">
-            {featuredKits.map(kit => (
-              <Link key={kit.id} to={`/shop/${kit.slug}`} className="shrink-0 group">
-                <div className="relative w-44 h-52 rounded-xl overflow-hidden shadow-sm">
-                  <img
-                    src={thumbnailUrl(kit.image, 400)}
-                    alt={kit.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-forest/40 to-transparent"/>
-                  <p className="absolute bottom-3 left-3 right-3 text-white text-xs font-medium leading-snug">
-                    {kit.name}
-                  </p>
-                </div>
-              </Link>
-            ))}
-          </div>
-          )}
-        </div>
-      </section>
+      {/* ── FEATURED HAMPERS: spotlight ──────────────────────────────────── */}
+      <FeaturedSpotlight kits={featuredKits} />
 
       {/* ── CORPORATE & BULK ORDERS ──────────────────────────────────────── */}
       <section className="bg-white py-14">
@@ -229,5 +191,180 @@ function Testimonials({ items }) {
         )}
       </div>
     </section>
+  )
+}
+
+// ── Featured hampers ───────────────────────────────────────────────────────────
+// A dark-green "shop window" right under the hero: one hamper shown large with its price tag,
+// badge and what's inside, the rest as thumbnails that switch the spotlight. Featured = products
+// with a badge (set in Admin → Products); until any have one, the first few products.
+function FeaturedSpotlight({ kits }) {
+  const [index, setIndex] = useState(0)
+  const { tiers } = useTiers()
+  const kit = kits[Math.min(index, kits.length - 1)]
+  const inside = kit?.items ?? []
+
+  return (
+    <section className="relative overflow-hidden bg-forest py-20" aria-labelledby="featured-heading">
+      {/* Soft colour glows, echoing the hero's gold ribbons and pastel boxes */}
+      <div aria-hidden="true" className="pointer-events-none absolute -top-32 -right-24 w-[28rem] h-[28rem] rounded-full bg-marigold/25 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-24 w-[26rem] h-[26rem] rounded-full bg-lavender/10 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute top-1/3 left-1/2 w-72 h-72 rounded-full bg-peach/10 blur-3xl" />
+
+      <div className={`relative max-w-7xl mx-auto px-4 sm:px-8 grid gap-14 items-center ${kit ? 'lg:grid-cols-2' : ''}`}>
+
+        {/* ── Words ── */}
+        <div>
+          <p className="flex items-center gap-3 text-marigold text-xs font-semibold uppercase tracking-[0.2em] mb-5">
+            <span className="w-8 h-px bg-marigold" aria-hidden="true" />
+            This season&apos;s favourites
+          </p>
+          <h2 id="featured-heading" className="text-4xl sm:text-5xl font-bold text-white leading-tight mb-5">
+            Curated Hampers.<br />
+            Made to <span className="italic text-marigold">Impress.</span>
+          </h2>
+          <p className="text-sage text-base leading-relaxed max-w-md mb-8">
+            Every hamper is handpicked and beautifully packed — the kind of gift people remember.
+          </p>
+
+          <ul className="flex flex-wrap gap-2 mb-9">
+            {['Handpicked items', 'Beautifully packed', 'Delivered across Lucknow'].map(point => (
+              <li key={point} className="flex items-center gap-1.5 text-white/90 text-xs font-medium border border-white/15 bg-white/5 rounded-full px-3 py-1.5">
+                <svg className="w-3.5 h-3.5 text-marigold" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                </svg>
+                {point}
+              </li>
+            ))}
+          </ul>
+
+          <Link
+            to="/occasions"
+            className="inline-flex items-center gap-2 bg-marigold text-forest text-sm font-semibold px-7 py-3.5 rounded-lg hover:bg-warm transition-colors"
+          >
+            Shop All Hampers
+            <span aria-hidden="true">→</span>
+          </Link>
+
+          {/* More favourites: switch the spotlight */}
+          {kits.length > 1 && (
+            <div className="mt-10">
+              <p className="text-sage/80 text-xs uppercase tracking-wider mb-3">More favourites</p>
+              <div className="flex gap-3">
+                {kits.map((k, i) => (
+                  <button
+                    key={k.id}
+                    type="button"
+                    onClick={() => setIndex(i)}
+                    aria-pressed={i === index}
+                    aria-label={`Show ${k.name}`}
+                    className={`w-16 h-16 rounded-xl overflow-hidden border-2 transition-all ${
+                      i === index ? 'border-marigold scale-105' : 'border-white/10 opacity-60 hover:opacity-100'
+                    }`}
+                  >
+                    <img src={thumbnailUrl(k.image, 400)} alt="" loading="lazy" className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* ── Spotlight ── */}
+        {kit && (
+          <div className="relative mx-auto w-full max-w-md lg:max-w-none lg:pl-10 sm:pb-10">
+            {/* Tilted colour card behind the photo */}
+            <div aria-hidden="true" className="absolute top-6 left-6 right-2 lg:left-16 bottom-40 sm:bottom-16 rounded-3xl bg-lavender/80 rotate-6" />
+
+            <div key={kit.id} className="relative animate-fade-up">
+              {/* Photo, framed like a print */}
+              <Link
+                to={`/shop/${kit.slug}`}
+                className="group block bg-cream p-3 rounded-3xl shadow-2xl -rotate-2 hover:rotate-0 transition-transform duration-500 max-w-sm sm:max-w-md"
+              >
+                <div className="relative aspect-[4/5] rounded-2xl overflow-hidden">
+                  <img
+                    src={thumbnailUrl(kit.image, 800)}
+                    srcSet={thumbnailSrcSet(kit.image)}
+                    sizes="(min-width: 640px) 440px, 90vw"
+                    alt={kit.name}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                  {kit.badge && (
+                    <span className="absolute top-4 left-4 bg-marigold text-forest text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full shadow">
+                      {kit.badge}
+                    </span>
+                  )}
+                </div>
+              </Link>
+
+              {/* Price tag hanging off the corner */}
+              <div className="absolute -top-5 right-0 sm:right-6 lg:right-10 rotate-6 origin-top">
+                <div className="mx-auto w-px h-6 bg-cream/70" aria-hidden="true" />
+                <div className="relative bg-cream text-forest rounded-xl px-5 pt-5 pb-3 text-center shadow-xl">
+                  <span aria-hidden="true" className="absolute top-2 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-forest/30" />
+                  <p className="text-2xl font-bold leading-none">₹{Number(kit.price).toLocaleString('en-IN')}</p>
+                  {kit.tierLabel && (
+                    <span className={`inline-block mt-2 text-[10px] font-semibold px-2 py-0.5 rounded-full ${tierBadgeClass(tiers, kit.tier)}`}>
+                      {kit.tierLabel}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Rotating seal */}
+              <Seal className="hidden sm:block absolute -left-8 lg:-left-14 bottom-24 w-28 h-28" />
+
+              {/* What's inside */}
+              {/* Phones: below the photo, overlapping its edge. Larger screens: floating over its corner. */}
+              <div className="relative -mt-10 mx-4 sm:mx-0 sm:mt-0 sm:absolute sm:-bottom-8 sm:right-0 sm:w-72 bg-white rounded-2xl shadow-2xl p-5">
+                <p className="text-forest font-bold leading-snug mb-1">{kit.name}</p>
+                {inside.length > 0 && (
+                  <>
+                    <p className="text-gray-400 text-[11px] uppercase tracking-wider mb-2">What&apos;s inside</p>
+                    <ul className="space-y-1 mb-3">
+                      {inside.slice(0, 4).map(item => (
+                        <li key={item} className="flex items-start gap-2 text-gray-600 text-xs leading-snug">
+                          <span className="mt-1 w-1.5 h-1.5 rounded-full bg-marigold shrink-0" aria-hidden="true" />
+                          {item}
+                        </li>
+                      ))}
+                      {inside.length > 4 && <li className="text-gray-400 text-xs pl-3.5">+ {inside.length - 4} more</li>}
+                    </ul>
+                  </>
+                )}
+                <Link to={`/shop/${kit.slug}`} className="inline-flex items-center gap-1 text-forest text-sm font-semibold hover:underline">
+                  View this hamper <span aria-hidden="true">→</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+// Round "stamp" that slowly turns (stops for visitors who prefer less motion).
+function Seal({ className }) {
+  return (
+    <div className={className} aria-hidden="true">
+      <div className="relative w-full h-full rounded-full bg-forest border border-marigold/60 shadow-xl">
+        <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full animate-spin-slow motion-reduce:animate-none">
+          <defs>
+            <path id="seal-circle" d="M50,50 m-36,0 a36,36 0 1,1 72,0 a36,36 0 1,1 -72,0" />
+          </defs>
+          {/* textLength spreads the words evenly round the whole circle (2π × 36 ≈ 226) */}
+          <text className="fill-marigold" style={{ fontSize: '10px', fontWeight: 600 }}>
+            <textPath href="#seal-circle" textLength="222" lengthAdjust="spacing">HANDPACKED • IN LUCKNOW •</textPath>
+          </text>
+        </svg>
+        <svg viewBox="0 0 24 24" className="absolute inset-0 m-auto w-7 h-7 text-marigold" fill="currentColor">
+          <path d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+        </svg>
+      </div>
+    </div>
   )
 }

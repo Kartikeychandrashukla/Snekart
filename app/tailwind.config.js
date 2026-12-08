@@ -18,6 +18,16 @@ export default {
       fontFamily: {
         sans: ["Inter Variable", "Inter", "sans-serif"],
       },
+      keyframes: {
+        "fade-up": {
+          from: { opacity: "0", transform: "translateY(8px)" },
+          to:   { opacity: "1", transform: "translateY(0)" },
+        },
+      },
+      animation: {
+        "fade-up":   "fade-up 0.45s ease-out both",
+        "spin-slow": "spin 28s linear infinite",
+      },
     },
   },
   plugins: [],
