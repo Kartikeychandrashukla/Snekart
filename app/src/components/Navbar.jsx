@@ -3,6 +3,7 @@ import { NavLink, Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
 import logo from '../assets/snekartnavbar.jpg'
+import GiftRibbon from './GiftRibbon'
 
 const navLinks = [
   { to: '/',             label: 'Home',         end: true },
@@ -33,7 +34,7 @@ export default function Navbar() {
   }, [])
 
   return (
-    <nav className="bg-white border-b border-taupe sticky top-0 z-40">
+    <nav className="bg-white sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
 
         {/* Logo */}
@@ -218,6 +219,9 @@ export default function Navbar() {
           ))}
         </div>
       )}
+
+      {/* Gift ribbon along the bottom of the header */}
+      <GiftRibbon />
     </nav>
   )
 }

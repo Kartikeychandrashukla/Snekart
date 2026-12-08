@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import logo from '../assets/logo.jpeg'
 import { whatsappLink, WHATSAPP_DISPLAY } from '../config/contact'
+import GiftRibbon from './GiftRibbon'
 
 const quickLinks = [
   { to: '/festivals',    label: 'Shop by Festival' },
@@ -17,7 +18,9 @@ const supportLinks = [
 
 export default function Footer() {
   return (
-    <footer className="bg-forest text-white">
+    <footer className="relative bg-forest text-white">
+      {/* Gift ribbon across the top of the footer */}
+      <GiftRibbon />
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-14 grid grid-cols-1 md:grid-cols-3 gap-10">
 
         {/* Brand */}
