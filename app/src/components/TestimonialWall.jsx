@@ -47,7 +47,7 @@ export default function TestimonialWall({ items }) {
 
         {/* ── The rest ── */}
         {rest.length > 0 && (
-          <div id="testimonial-grid" className={`mt-16 gap-6 ${columns}`}>
+          <div id="testimonial-grid" className={`mt-12 gap-6 ${columns}`}>
             {rest.map((t, i) => (
               <div key={t.id} className={`note-reveal break-inside-avoid mb-6 ${collapseClass(i)}`}>
                 <QuoteCard t={t} />
@@ -78,13 +78,13 @@ export default function TestimonialWall({ items }) {
 // With a video, the video sits beside the words on larger screens.
 function FeatureQuote({ t }) {
   return (
-    <figure className="note-reveal border-t border-taupe pt-12 grid gap-10 md:grid-cols-12 md:items-center">
+    <figure className="note-reveal border-t border-taupe pt-10 grid gap-10 md:grid-cols-12 md:items-center">
       <div className={t.video ? 'md:col-span-8' : 'md:col-span-10'}>
-        <QuoteMark className="w-8 h-6 text-marigold mb-6" />
-        <blockquote className={`text-forest font-medium leading-snug tracking-tight ${t.quote.length > 260 ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl'}`}>
+        <QuoteMark className="w-6 h-5 text-marigold mb-5" />
+        <blockquote className={`text-forest font-medium leading-relaxed max-w-3xl ${t.quote.length > 260 ? 'text-base sm:text-lg' : 'text-lg sm:text-xl'}`}>
           {t.quote}
         </blockquote>
-        <Author t={t} className="mt-8" size="w-12 h-12" />
+        <Author t={t} className="mt-6" size="w-11 h-11" />
       </div>
       {t.video && (
         <div className="md:col-span-4">
@@ -103,8 +103,8 @@ function QuoteCard({ t }) {
   return (
     <figure className="bg-cream rounded-2xl p-7 border border-transparent transition-colors duration-300 hover:border-taupe">
       {t.video && <Video t={t} className="mb-6" />}
-      <QuoteMark className="w-5 h-4 text-marigold mb-4" />
-      <blockquote className={`text-gray-700 text-[15px] leading-relaxed ${long && !open ? 'line-clamp-6' : ''}`}>
+      <QuoteMark className="w-4 h-3 text-marigold mb-4" />
+      <blockquote className={`text-gray-700 text-sm leading-relaxed ${long && !open ? 'line-clamp-6' : ''}`}>
         {t.quote}
       </blockquote>
       {long && (
