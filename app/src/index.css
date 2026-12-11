@@ -13,3 +13,19 @@ body {
   font-family: 'Inter', sans-serif;
   -webkit-font-smoothing: antialiased;
 }
+
+/* Wall of love (TestimonialWall): notes rise and settle as they scroll into view.
+   Decorative, so browsers without scroll-driven animations simply show them in place.
+   Uses the separate translate/scale properties so it doesn't fight the cards' Tailwind tilt. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes note-rise {
+      from { opacity: 0; translate: 0 48px; scale: 0.92; }
+    }
+    .note-reveal {
+      animation: note-rise auto ease-out backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}

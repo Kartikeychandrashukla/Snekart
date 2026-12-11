@@ -4,6 +4,7 @@ import { useProducts } from '../context/ProductsContext'
 import { usePreload } from '../ssr/preload'
 import { getTestimonials, getHomeSlides } from '../services/api'
 import VideoReels from '../components/VideoReels'
+import TestimonialWall from '../components/TestimonialWall'
 import heroImage from '../assets/hero.jpeg'
 import { thumbnailUrl, thumbnailSrcSet } from '../utils/images'
 import { useTiers } from '../context/TiersContext'
@@ -102,87 +103,10 @@ export default function Home() {
       <OccasionRibbon categories={preload.categories} />
       <WhySnekart />
 
-      {/* ── TESTIMONIALS (Admin → Testimonials; hidden until there is one) ──── */}
-      {testimonials.length > 0 && <Testimonials items={testimonials} />}
+      {/* ── TESTIMONIALS: wall of love (Admin → Testimonials; hidden until there is one) ── */}
+      {testimonials.length > 0 && <TestimonialWall items={testimonials} />}
 
     </div>
-  )
-}
-
-// One testimonial at a time, in the dark-green band. Arrows appear when there is more than one.
-// Media: a video (with the photo as its cover) if set, otherwise the photo in a circle,
-// otherwise the original illustration.
-function Testimonials({ items }) {
-  const [index, setIndex] = useState(0)
-  const t = items[Math.min(index, items.length - 1)]
-  const go = step => setIndex(i => (i + step + items.length) % items.length)
-  const long = t.quote.length > 220
-
-  return (
-    <section className="bg-forest py-16" aria-label="What our customers say">
-      <div className="max-w-5xl mx-auto px-4 sm:px-8 flex flex-col md:flex-row items-center gap-10">
-
-        {t.video ? (
-          <video
-            key={t.id}
-            src={t.video}
-            poster={t.image || undefined}
-            controls
-            playsInline
-            preload="metadata"
-            className="shrink-0 w-48 h-64 rounded-2xl object-cover bg-sage/20"
-          />
-        ) : t.image ? (
-          <img
-            src={t.image}
-            alt={t.customerName}
-            loading="lazy"
-            className="shrink-0 w-32 h-32 rounded-full object-cover border-2 border-sage/40"
-          />
-        ) : (
-          <div className="shrink-0 w-32 h-32 rounded-full bg-sage/20 flex items-center justify-center">
-            <svg className="w-16 h-16 text-sage" fill="none" stroke="currentColor" strokeWidth="1" viewBox="0 0 64 64">
-              <circle cx="32" cy="20" r="12"/>
-              <path d="M10 54c0-12.15 9.85-22 22-22s22 9.85 22 22"/>
-              <path d="M24 38 Q32 46 40 38" strokeLinecap="round"/>
-            </svg>
-          </div>
-        )}
-
-        {/* Quote */}
-        <figure className="flex-1 text-center md:text-left">
-          <span className="text-sage text-7xl font-serif leading-none block mb-2" aria-hidden="true">"</span>
-          <blockquote className={`text-white font-medium leading-relaxed mb-4 ${long ? 'text-base md:text-lg' : 'text-xl md:text-2xl'}`}>
-            {t.quote}
-          </blockquote>
-          <figcaption className="text-sage text-sm">
-            – {t.customerName}{t.location ? `, ${t.location}` : ''}
-          </figcaption>
-        </figure>
-
-        {/* Nav arrows */}
-        {items.length > 1 && (
-          <div className="flex gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => go(-1)}
-              aria-label="Previous testimonial"
-              className="w-9 h-9 rounded-full border border-sage/40 text-sage flex items-center justify-center hover:bg-sage/10 transition-colors"
-            >
-              ‹
-            </button>
-            <button
-              type="button"
-              onClick={() => go(1)}
-              aria-label="Next testimonial"
-              className="w-9 h-9 rounded-full border border-sage/40 text-sage flex items-center justify-center hover:bg-sage/10 transition-colors"
-            >
-              ›
-            </button>
-          </div>
-        )}
-      </div>
-    </section>
   )
 }
 
