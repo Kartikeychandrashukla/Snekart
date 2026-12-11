@@ -284,76 +284,64 @@ function Seal({ className }) {
   )
 }
 
-// ── Why Snekart: bento grid ────────────────────────────────────────────────────
-// Four tiles of different sizes and colours instead of a plain row of icons.
+// ── Why Snekart ────────────────────────────────────────────────────────────────
+// Editorial two-column layout: the heading and a short intro on the left, four numbered points
+// on the right, separated by thin rules. One colour family, no cards or illustrations.
+const WHY_POINTS = [
+  {
+    title: 'Handpicked quality',
+    text: 'Every item is chosen, checked and packed by hand, so what arrives is what we would send ourselves.',
+  },
+  {
+    title: 'Delivered to your door',
+    text: 'Sent to homes and offices, packed with care to arrive exactly as it left us.',
+  },
+  {
+    title: 'Personalised gifting',
+    text: 'Put together for the person and the moment, with a personal note if you would like one.',
+  },
+  {
+    title: 'Corporate & bulk orders',
+    text: 'Hampers for teams, clients and events, in any quantity, with a custom quote within one working day.',
+    link: { to: '/corporate', label: 'Get a quote' },
+  },
+]
+
 function WhySnekart() {
   return (
-    <section className="bg-cream py-20" aria-labelledby="why-heading">
-      <div className="max-w-7xl mx-auto px-4 sm:px-8">
-        <div className="max-w-2xl mb-10">
+    <section className="bg-cream py-24" aria-labelledby="why-heading">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+
+        <div className="lg:col-span-4">
           <p className="text-marigold text-xs font-semibold uppercase tracking-[0.2em] mb-3">Why Snekart</p>
-          <h2 id="why-heading" className="text-3xl sm:text-4xl font-bold text-forest leading-tight">
+          <h2 id="why-heading" className="text-3xl sm:text-4xl font-bold text-forest leading-tight mb-5">
             Thoughtful from the first pick to the doorstep.
           </h2>
+          <p className="text-gray-600 text-base leading-relaxed max-w-sm">
+            We keep our range small and our standards high, so every hamper feels considered, not assembled.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 lg:auto-rows-[minmax(200px,auto)] gap-4">
-
-          {/* Big photo tile */}
-          <div
-            className="relative sm:col-span-2 lg:row-span-2 min-h-[320px] rounded-3xl overflow-hidden bg-cover bg-[position:70%_60%]"
-            style={{ backgroundImage: `url(${heroImage})` }}
-          >
-            <div className="absolute inset-0 bg-gradient-to-t from-forest via-forest/40 to-transparent" />
-            <div className="absolute bottom-0 p-7 sm:p-9">
-              <span className="inline-block bg-marigold text-forest text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-4">
-                Handpicked Quality
+        <ol className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-10">
+          {WHY_POINTS.map((point, i) => (
+            <li key={point.title} className="border-t border-forest/15 pt-6">
+              <span className="block text-marigold text-xs font-semibold tabular-nums tracking-wider mb-3">
+                {String(i + 1).padStart(2, '0')}
               </span>
-              <p className="text-white text-2xl sm:text-3xl font-bold leading-snug max-w-md">
-                Every item is chosen, checked and packed by hand.
-              </p>
-            </div>
-          </div>
+              <h3 className="text-forest text-lg font-semibold mb-2">{point.title}</h3>
+              <p className="text-gray-600 text-sm leading-relaxed">{point.text}</p>
+              {point.link && (
+                <Link
+                  to={point.link.to}
+                  className="inline-flex items-center gap-1 mt-4 text-forest text-sm font-semibold underline decoration-forest/30 underline-offset-4 hover:decoration-forest"
+                >
+                  {point.link.label} <span aria-hidden="true">→</span>
+                </Link>
+              )}
+            </li>
+          ))}
+        </ol>
 
-          {/* Delivery tile */}
-          <div className="relative sm:col-span-2 rounded-3xl bg-peach p-7 pb-28 lg:pb-7 overflow-hidden transition-transform duration-300 hover:-translate-y-1">
-            <p className="text-forest/60 text-xs font-semibold uppercase tracking-wider mb-2">Delivery</p>
-            <h3 className="text-forest text-2xl font-bold mb-1">Delivered to Your Door</h3>
-            <p className="text-forest/70 text-sm max-w-[16rem]">To homes and offices, packed with care.</p>
-            {/* Route from shop to door */}
-            <svg aria-hidden="true" viewBox="0 0 220 110" className="absolute right-4 bottom-3 w-48 sm:w-56 text-forest" fill="none">
-              <path d="M18 88 C 60 20, 120 110, 196 34" stroke="currentColor" strokeWidth="2.5" strokeDasharray="6 7" strokeLinecap="round" opacity=".45" />
-              <circle cx="18" cy="88" r="7" fill="currentColor" />
-              <path d="M196 8c-8.3 0-15 6.5-15 14.6C181 33.5 196 48 196 48s15-14.5 15-25.4C211 14.5 204.3 8 196 8z" fill="#2F4A3F" />
-              <circle cx="196" cy="22" r="5" fill="#F6C9B2" />
-            </svg>
-          </div>
-
-          {/* Corporate tile (links to /corporate) */}
-          <Link
-            to="/corporate"
-            className="group relative rounded-3xl bg-forest p-7 flex flex-col justify-between min-h-[200px] transition-transform duration-300 hover:-translate-y-1"
-          >
-            <div>
-              <h3 className="text-white text-xl font-bold mb-1.5">Corporate &amp; Bulk Orders</h3>
-              <p className="text-sage text-sm">Hampers for teams, clients and events.</p>
-            </div>
-            <span className="inline-flex items-center gap-2 text-marigold text-sm font-semibold mt-6">
-              Get a quote
-              <span className="w-8 h-8 rounded-full bg-marigold text-forest flex items-center justify-center transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
-            </span>
-          </Link>
-
-          {/* Personalised tile, with a little gift note */}
-          <div className="relative rounded-3xl bg-lavender p-7 min-h-[200px] overflow-hidden transition-transform duration-300 hover:-translate-y-1">
-            <h3 className="text-forest text-xl font-bold mb-1.5">Personalised Gifting</h3>
-            <p className="text-forest/70 text-sm mb-6">Put together for the person and the moment.</p>
-            <div aria-hidden="true" className="absolute -right-3 -bottom-3 w-40 rotate-6 bg-white rounded-xl shadow-lg px-4 py-3">
-              <p className="text-gray-400 text-[10px] uppercase tracking-wider mb-1">A note for you</p>
-              <p className="text-forest text-sm italic leading-snug">“Made just for you, with love.” <span className="text-blush not-italic">♥</span></p>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   )
