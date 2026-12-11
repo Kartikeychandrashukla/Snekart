@@ -103,7 +103,7 @@ export default function Home() {
       <OccasionRibbon categories={preload.categories} />
       <WhySnekart />
 
-      {/* ── TESTIMONIALS: wall of love (Admin → Testimonials; hidden until there is one) ── */}
+      {/* ── TESTIMONIALS (Admin → Testimonials; hidden until there is one) ── */}
       {testimonials.length > 0 && <TestimonialWall items={testimonials} />}
 
     </div>
