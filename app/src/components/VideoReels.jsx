@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { thumbnailUrl } from '../utils/images'
 
 // Home-page video carousel, Reels-style: vertical (9:16) cards side by side — about 4 on a
 // computer, 1½ on a phone — that swipe/scroll sideways and snap into place. Slides come from
 // Admin → Home Videos (up to 6).
 //
-// Kept light on data: a video downloads only when its card comes on screen (preload="none"
-// when it has a cover image), plays silently on loop while visible and pauses when it leaves.
+// Kept light on data: nothing about a video is downloaded until its card is about to come on
+// screen (the <video> has no src before then, so the Home page itself loads without them). It
+// then plays silently on loop while visible and pauses when it leaves. Cover images use the
+// small cached 800px thumbnail.
 // Visitors who prefer reduced motion get no autoplay — they tap to play.
 export default function VideoReels({ slides }) {
   const trackRef = useRef(null)
@@ -120,11 +123,23 @@ function ReelCard({ slide, label }) {
   const videoRef = useRef(null)
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(true)
+  const [near, setNear] = useState(false)
+
+  // Give the video its src once the card is within ~300px of the screen; until then it costs nothing.
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video || near) return
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setNear(true)
+    }, { rootMargin: '300px' })
+    io.observe(video)
+    return () => io.disconnect()
+  }, [near])
 
   // Play while at least 60% on screen, pause otherwise (not for reduced-motion visitors).
   useEffect(() => {
     const video = videoRef.current
-    if (!video || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!video || !near || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     video.muted = true // browsers only allow silent autoplay
     const io = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) video.play().catch(() => {})
@@ -132,11 +147,12 @@ function ReelCard({ slide, label }) {
     }, { threshold: 0.6 })
     io.observe(video)
     return () => io.disconnect()
-  }, [])
+  }, [near])
 
   function togglePlay() {
     const video = videoRef.current
     if (!video) return
+    setNear(true)
     if (video.paused) video.play().catch(() => {})
     else video.pause()
   }
@@ -156,9 +172,10 @@ function ReelCard({ slide, label }) {
     <div className="group relative aspect-[9/16] rounded-3xl overflow-hidden bg-forest shadow-lg">
       <video
         ref={videoRef}
-        // Without a cover image, #t=0.1 makes phones show the first frame instead of black.
-        src={slide.poster ? slide.video : `${slide.video}#t=0.1`}
-        poster={slide.poster || undefined}
+        // No src until the card is near the screen. Without a cover image, #t=0.1 makes phones
+        // show the first frame instead of black.
+        src={near ? (slide.poster ? slide.video : `${slide.video}#t=0.1`) : undefined}
+        poster={slide.poster ? thumbnailUrl(slide.poster, 800) : undefined}
         preload={slide.poster ? 'none' : 'metadata'}
         muted
         loop

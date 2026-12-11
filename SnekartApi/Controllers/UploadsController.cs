@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Dapper;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
@@ -268,17 +269,50 @@ namespace SnekartApi.Controllers
             }
         }
 
+        // A browser asks for a video in several byte ranges (start, then more as it plays), and
+        // each one used to read the whole file from the database (~1 s for a 3 MB clip). Videos
+        // never change once uploaded, so after the first read the bytes are kept in memory and
+        // every later range is answered from there.
         [HttpGet("video/{id}")]
         public async Task<IActionResult> GetVideo(Guid id)
         {
-            using var conn = _connectionFactory.CreateConnection();
-            var video = await conn.QueryFirstOrDefaultAsync<Video>(
-                "SELECT * FROM usp_video_getbyid(@Id)",
-                new { Id = id });
-
+            var video = await LoadVideoAsync(id);
             if (video == null) return NotFound();
             Response.Headers.CacheControl = ImmutableCacheControl;
             return File(video.Data, video.ContentType, enableRangeProcessing: true);
+        }
+
+        // Videos larger than this are streamed from the database each time rather than cached,
+        // so one big blog video can't push the Home-page clips out of memory.
+        private const int MaxCachedVideoBytes = 20 * 1024 * 1024;
+
+        // Range requests for the same video arrive together; they share one database read.
+        private static readonly ConcurrentDictionary<Guid, Lazy<Task<Video?>>> VideoLoads = new();
+
+        private async Task<Video?> LoadVideoAsync(Guid id)
+        {
+            var cacheKey = $"vid:{id}";
+            if (_cache.TryGetValue(cacheKey, out Video? cached) && cached != null) return cached;
+
+            var load = VideoLoads.GetOrAdd(id, _ => new Lazy<Task<Video?>>(async () =>
+            {
+                using var conn = _connectionFactory.CreateConnection();
+                return await conn.QueryFirstOrDefaultAsync<Video>(
+                    "SELECT * FROM usp_video_getbyid(@Id)",
+                    new { Id = id });
+            }));
+
+            try
+            {
+                var video = await load.Value;
+                if (video != null && video.Data.Length <= MaxCachedVideoBytes)
+                    _cache.Set(cacheKey, video, new MemoryCacheEntryOptions { Size = video.Data.Length });
+                return video;
+            }
+            finally
+            {
+                VideoLoads.TryRemove(id, out _);
+            }
         }
 
         [HttpDelete("video/{id}")]
@@ -291,6 +325,7 @@ namespace SnekartApi.Controllers
                 "SELECT usp_video_delete(@Id)",
                 new { Id = id });
 
+            _cache.Remove($"vid:{id}");
             if (!deleted) return NotFound();
             return NoContent();
         }

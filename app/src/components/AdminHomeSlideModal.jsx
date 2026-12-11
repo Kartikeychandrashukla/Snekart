@@ -3,6 +3,7 @@ import {
   saveHomeSlide, deleteHomeSlide, uploadBlogVideo, uploadProductImage,
   deleteUploadedVideo, deleteUploadedImage,
 } from '../services/api'
+import { coverFromVideo } from '../utils/videoCover'
 
 // Videos are stored in the database and sent from there to every visitor, so slide videos are
 // kept small. The API itself accepts up to 50 MB.
@@ -41,12 +42,36 @@ export default function AdminHomeSlideModal({ slot, slide, onClose, onSaved, onT
     }
     setError('')
     setUploading(kind)
+    let uploaded = false
     try {
       const url = kind === 'video' ? await uploadBlogVideo(file) : await uploadProductImage(file)
       setNewUploads(list => [...list, url])
       setField(kind, url)
+      uploaded = true
     } catch (err) {
       setError(err.message)
+    } finally {
+      setUploading(null)
+    }
+    // A new video with no cover yet gets one made from its own frame automatically: the cover
+    // shows straight away on the Home page while the video itself loads.
+    if (uploaded && kind === 'video' && !form.poster) await makeCover(file, { quiet: true })
+  }
+
+  // Makes a cover image from a frame of the video (the uploaded file, or the saved video fetched
+  // again) and uploads it. quiet: a failure is not shown (the cover is optional).
+  async function makeCover(source, { quiet = false } = {}) {
+    setUploading('poster')
+    try {
+      const blob = source ?? await fetch(form.video).then(res => {
+        if (!res.ok) throw new Error('Could not load the video to make a cover.')
+        return res.blob()
+      })
+      const url = await uploadProductImage(await coverFromVideo(blob))
+      setNewUploads(list => [...list, url])
+      setField('poster', url)
+    } catch (err) {
+      if (!quiet) setError(err.message)
     } finally {
       setUploading(null)
     }
@@ -159,11 +184,22 @@ export default function AdminHomeSlideModal({ slot, slide, onClose, onSaved, onT
                 disabled={busy}
                 onChange={e => handleUpload(e, 'poster')}
               />
+              {form.video && !form.poster && (
+                <button
+                  type="button"
+                  onClick={() => makeCover()}
+                  disabled={busy}
+                  className="mt-2 w-full text-xs text-forest font-semibold hover:underline disabled:opacity-50 disabled:no-underline"
+                >
+                  Use a frame from the video
+                </button>
+              )}
             </div>
           </div>
           <p className="text-gray-400 text-xs -mt-2">
             Vertical videos (9:16, like Instagram Reels) look best. Keep them under {MAX_VIDEO_MB} MB:
-            15–30 seconds at 720p is ideal. A cover image makes the page load faster.
+            15–30 seconds at 720p is ideal. A cover is made from the video automatically; upload
+            your own to change it. The cover shows instantly while the video loads.
           </p>
 
           <div>

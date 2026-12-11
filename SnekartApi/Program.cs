@@ -45,9 +45,10 @@ builder.Services.AddScoped<IEnquiryRepository, EnquiryRepository>();
 builder.Services.AddScoped<IEnquiryService, EnquiryService>();
 builder.Services.AddScoped<IHomeSlideRepository, HomeSlideRepository>();
 builder.Services.AddScoped<IHomeSlideService, HomeSlideService>();
-// Holds resized image thumbnails (see UploadsController.GetImage). Sizes are in bytes, so this
-// caps thumbnails at ~50 MB — well within the host's memory.
-builder.Services.AddMemoryCache(o => o.SizeLimit = 50 * 1024 * 1024);
+// Holds resized image thumbnails and recently watched videos (see UploadsController.GetImage
+// and GetVideo). Sizes are in bytes, so this caps the cache at ~120 MB; when full, the least
+// recently used entries are dropped.
+builder.Services.AddMemoryCache(o => o.SizeLimit = 120 * 1024 * 1024);
 builder.Services.AddHttpClient<IEmailService, EmailService>(client =>
     client.BaseAddress = new Uri("https://api.resend.com/"));
 builder.Services.AddHttpClient<IPaymentService, PaymentService>(client =>
