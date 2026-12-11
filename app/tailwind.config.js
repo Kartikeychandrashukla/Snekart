@@ -24,11 +24,6 @@ export default {
           from: { opacity: "0", transform: "translateY(8px)" },
           to:   { opacity: "1", transform: "translateY(0)" },
         },
-        // The track holds the list twice, so sliding it by half loops seamlessly.
-        marquee: {
-          from: { transform: "translateX(0)" },
-          to:   { transform: "translateX(-50%)" },
-        },
         // A light streak that sweeps across a button, then rests until the next loop.
         shine: {
           "0%":        { transform: "translateX(-150%) skewX(-20deg)" },
@@ -37,7 +32,6 @@ export default {
       },
       animation: {
         shine:       "shine 3.5s ease-in-out infinite",
-        marquee:     "marquee 45s linear infinite",
         "fade-up":   "fade-up 0.45s ease-out both",
         "spin-slow": "spin 28s linear infinite",
       },

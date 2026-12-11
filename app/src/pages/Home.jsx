@@ -99,8 +99,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── OCCASIONS RIBBON + WHY SNEKART (bento) ─────────────────────────── */}
-      <OccasionRibbon categories={preload.categories} />
+      {/* ── WHY SNEKART (bento) ─────────────────────────────────────────────── */}
       <WhySnekart />
 
       {/* ── TESTIMONIALS (Admin → Testimonials; hidden until there is one) ── */}
@@ -285,54 +284,11 @@ function Seal({ className }) {
   )
 }
 
-// ── Occasions ribbon ───────────────────────────────────────────────────────────
-// A slightly tilted green band of festival and occasion names (from Admin → Categories), each a
-// link to its page, scrolling sideways. Pauses on hover; stands still for reduced-motion visitors.
-function OccasionRibbon({ categories }) {
-  const items = [
-    ...(categories?.Festival ?? []).map(c => ({ name: c.name, to: `/festivals/${c.slug}` })),
-    ...(categories?.Occasion ?? []).map(c => ({ name: c.name, to: `/occasions/${c.slug}` })),
-  ]
-  if (items.length === 0) return null
-
-  // Repeat short lists so one copy is wider than the screen (no gap in the loop).
-  const copy = []
-  while (copy.length < 14) copy.push(...items)
-
-  const renderCopy = hidden => (
-    <ul className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
-      {copy.map((item, i) => (
-        <li key={i} className="flex items-center">
-          <Link
-            to={item.to}
-            tabIndex={hidden ? -1 : undefined}
-            className="px-6 text-lg sm:text-xl font-semibold text-cream hover:text-marigold transition-colors whitespace-nowrap"
-          >
-            {item.name}
-          </Link>
-          <span className="text-marigold text-sm" aria-hidden="true">✦</span>
-        </li>
-      ))}
-    </ul>
-  )
-
-  return (
-    <nav aria-label="Shop by festival or occasion" className="overflow-hidden bg-cream py-10">
-      <div className="-rotate-1 bg-forest py-4 shadow-lg motion-reduce:overflow-x-auto">
-        <div className="flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none">
-          {renderCopy(false)}
-          {renderCopy(true)}
-        </div>
-      </div>
-    </nav>
-  )
-}
-
 // ── Why Snekart: bento grid ────────────────────────────────────────────────────
 // Four tiles of different sizes and colours instead of a plain row of icons.
 function WhySnekart() {
   return (
-    <section className="bg-cream pb-20" aria-labelledby="why-heading">
+    <section className="bg-cream py-20" aria-labelledby="why-heading">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         <div className="max-w-2xl mb-10">
           <p className="text-marigold text-xs font-semibold uppercase tracking-[0.2em] mb-3">Why Snekart</p>
